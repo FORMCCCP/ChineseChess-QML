@@ -1,0 +1,22 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/b.png</file>
+        <file>images/blackBING.png</file>
+        <file>images/blackCHE.png</file>
+        <file>images/blackKING.png</file>
+        <file>images/blackMA.png</file>
+        <file>images/blackPAO.png</file>
+        <file>images/blackSHI.png</file>
+        <file>images/blackXIANG.png</file>
+        <file>images/board.png</file>
+        <file>images/icon.png</file>
+        <file>images/r.png</file>
+        <file>images/redBING.png</file>
+        <file>images/redCHE.png</file>
+        <file>images/redKING.png</file>
+        <file>images/redMA.png</file>
+        <file>images/redPAO.png</file>
+        <file>images/redSHI.png</file>
+        <file>images/redXIANG.png</file>
+    </qresource>
+</RCC>

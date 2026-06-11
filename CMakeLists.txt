@@ -7,19 +7,36 @@ set(CMAKE_CXX_MODULE_STD ON)
 project(Chinese_Chess_Game VERSION 0.1 LANGUAGES CXX)
 set(QT_QML_GENERATE_QMLLS_INI ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick Network QuickControls2 Qml)
 qt_standard_project_setup(REQUIRES 6.11)
 
 qt_add_executable(appChinese_Chess_Game  WIN32)
+target_sources(appChinese_Chess_Game PRIVATE image.qrc)
 qt_add_qml_module(appChinese_Chess_Game
     URI Chinese_Chess_Game
     VERSION 1.0
     SOURCES     main.cpp
-    QML_FILES   Main.qml
+
+    QML_FILES       qml/Main.qml
+                    qml/MainMenuPage.qml
+                    qml/GamePage.qml
+                    qml/NetPage.qml
+                    qml/DialogHint.qml
+                    SOURCES appcontroller.h appcontroller.cpp
+                    SOURCES chessgame.h chessgame.cpp
+                    SOURCES enginemanger.h enginemanger.cpp
+                    SOURCES nettcp.h nettcp.cpp
+                    SOURCES roomdiscovery.h roomdiscovery.cpp
+                    SOURCES roommodel.h roommodel.cpp
+                    SOURCES Step.h
+                    SOURCES enumTypes.h
 )
 target_compile_features(appChinese_Chess_Game PRIVATE cxx_std_23)
 target_link_libraries(appChinese_Chess_Game
     PRIVATE Qt6::Quick
+            Qt6::QuickControls2
+            Qt6::Network
+            Qt6::Qml
 )
 
 set(CMAKE_INSTALL_PREFIX "/opt/${PROJECT_NAME}" CACHE PATH "Install path prefix" FORCE)
