@@ -22,14 +22,14 @@ qt_add_qml_module(appChinese_Chess_Game
                     qml/GamePage.qml
                     qml/NetPage.qml
                     qml/DialogHint.qml
-                    SOURCES appcontroller.h appcontroller.cpp
-                    SOURCES chessgame.h chessgame.cpp
-                    SOURCES enginemanger.h enginemanger.cpp
-                    SOURCES nettcp.h nettcp.cpp
-                    SOURCES roomdiscovery.h roomdiscovery.cpp
-                    SOURCES roommodel.h roommodel.cpp
-                    SOURCES Step.h
-                    SOURCES enumTypes.h
+    SOURCES appcontroller.h appcontroller.cpp
+    SOURCES chessgame.h chessgame.cpp
+    SOURCES enginemanger.h enginemanger.cpp
+    SOURCES nettcp.h nettcp.cpp
+    SOURCES roomdiscovery.h roomdiscovery.cpp
+    SOURCES roommodel.h roommodel.cpp
+    SOURCES Step.h
+    SOURCES enumTypes.h
 )
 target_compile_features(appChinese_Chess_Game PRIVATE cxx_std_23)
 target_link_libraries(appChinese_Chess_Game
@@ -44,14 +44,8 @@ install(TARGETS appChinese_Chess_Game
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+set_target_properties(appChinese_Chess_Game PROPERTIES
+    AUTORCC TRUE
+)
 
-# C++ Modules support
-set(CHINESE_CHESS_GAME_MODULE_FILES
-    # math.cppm                             # 模块文件
-)
-source_group("Chinese_Chess_Game" FILES ${CHINESE_CHESS_GAME_MODULE_FILES})
-target_sources(appChinese_Chess_Game
-    PRIVATE FILE_SET cxx_modules TYPE CXX_MODULES
-        BASE_DIRS   ${CMAKE_CURRENT_SOURCE_DIR}
-        FILES  ${CHINESE_CHESS_GAME_MODULE_FILES}
-)
+

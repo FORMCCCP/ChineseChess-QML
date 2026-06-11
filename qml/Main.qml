@@ -1,8 +1,46 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import MainGame 1.0
+import Chinese_Chess_Game 1.0
 
 ApplicationWindow {
+    width: 1120
+    height: 760
+    visible: true
+    title: qsTr("中国象棋")
 
+    AppController{
+        //AppController引入的实例
+        id: appController
+
+    }
+    property var games: appController.game()
+
+    StackLayout{
+        anchors.fill: parent
+        currentIndex: appController.pageIndex + 2
+
+
+        MainMenuPage{
+            // 主菜单页面
+            id: mainMenuPage
+        }
+
+        NetPage{
+            // 网络页面
+            id: netPage
+
+        }
+
+        GamePage{
+            // 游戏页面
+            id: gamePage
+        }
+
+    }
+
+    DialogHint{
+        // 弹窗/消息框
+        id: hintId
+    }
 }
