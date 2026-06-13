@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Chinese_Chess_Game 1.0
 
 ApplicationWindow {
+    id: mainWindow
     width: 1120
     height: 760
     visible: true

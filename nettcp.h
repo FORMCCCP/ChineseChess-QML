@@ -1,10 +1,20 @@
-#ifndef NETTCP_H
-#define NETTCP_H
+#pragma once
 
-class NetTcp
+#include <QObject>
+#include <QTcpServer>
+#include <QTcpSocket>
+
+#include "enumTypes.h"
+#include "appcontroller.h"
+
+class NetTcp : public QObject
 {
+    Q_OBJECT
 public:
-    NetTcp();
+    explicit NetTcp(QObject* parent = nullptr, AppController* controller = nullptr);
+
+private:
+    AppController* controller_;
 };
 
-#endif // NETTCP_H
+

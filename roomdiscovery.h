@@ -1,10 +1,12 @@
-#ifndef ROOMDISCOVERY_H
-#define ROOMDISCOVERY_H
+#pragma once
 
-class RoomDiscovery
+#include <QObject>
+
+class RoomDiscovery : public QObject
 {
+    Q_OBJECT
 public:
-    RoomDiscovery();
+    explicit RoomDiscovery(QObject* parent = nullptr);
 };
 
-#endif // ROOMDISCOVERY_H
+

@@ -4,6 +4,8 @@
 #include <QVariantMap>
 #include <QPoint>
 
+#include "enumTypes.h"
+
 class Step;
 class ChessGame : public QObject
 {

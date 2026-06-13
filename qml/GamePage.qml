@@ -5,11 +5,11 @@ import QtQuick.Layouts
 Item{
     id: gamePage
 
-    readonly property int boardOffsetX: 78  // 棋盘x轴偏移
-    readonly property int boardOffsetY: 68  // 棋盘y轴偏移
-    readonly property int cellSize: 63      // 格子大小
-    readonly property int lowerOffset: 8    // 过河偏移
-    readonly property int pieceSize: 70     // 棋子大小
+    property int boardOffsetX: 0  // 棋盘x轴偏移
+    property int boardOffsetY: 0  // 棋盘y轴偏移
+    property int cellSize: 0      // 格子大小
+    property int lowerOffset: 0    // 过河偏移
+    property int pieceSize: 0     // 棋子大小
 
 
     // 行列转换成像素坐标
@@ -51,15 +51,55 @@ Item{
         Item{
             // 棋盘部分
             id: boardId
-            Layout.preferredWidth: 649
+            Layout.preferredWidth: mainWindow.width / 3 * 2
             Layout.fillHeight: true
 
 
             Image{
                 // 棋盘图片
+                id: board
                 anchors.fill: parent
                 source: "qrc:/images/board.png"
                 fillMode: Image.PreserveAspectFit
+
+                // 图片的在Image控件的坐标和实际宽高，而不是Image的
+                property real imageX: 0
+                property real imageY: 0
+                property real imageWidth: 0
+                property real imageHeight: 0
+
+                onWidthChanged: updateBoarGeometry()
+                onHeightChanged: updateBoarGeometry()
+                Component.onCompleted: updateBoarGeometry()
+
+
+                function updateBoarGeometry() {
+                    // 更新棋盘图片的坐标宽高
+                    if (sourceSize.width === 0 || sourceSize.height === 0) return
+
+                    // 计算缩放比例
+                    var scale = Math.min(width / sourceSize.width, height / sourceSize.height)
+                    imageWidth = sourceSize.width * scale
+                    imageHeight = sourceSize.height * scale
+                    imageX = (width - imageWidth) / 2
+                    imageY = (height - imageHeight) / 2
+
+                    // 触发更新
+                    boardId.updateBoardMetrics()
+                }
+            }
+
+            function updateBoardMetrics() {
+                // 更新棋盘相关属性
+                if (board.imageWidth > 0 && board.imageHeight > 0) {
+                    boardOffsetX = board.imageX + board.imageWidth * 0.124
+                    boardOffsetY = board.imageY + board.imageHeight * 0.0614
+                    cellSize = board.imageWidth * 0.0967
+                    lowerOffset = board.imageHeight * 0.0136
+                    pieceSize = board.imageWidth * 0.1
+                    // 强制刷新棋子位置
+                    pieceContainer.updatePieces()
+                }
             }
 
 
@@ -69,8 +109,8 @@ Item{
 
                 delegate: Image{
                     visible: false
-                    width: games.pieceSize
-                    height: games.pieceSize
+                    width: gamePage.pieceSize
+                    height: gamePage.pieceSize
 
 
                     Behavior on x{
@@ -113,6 +153,13 @@ Item{
             }
 
 
+            TapHandler{
+                onTapped: {
+                    console.log(eventPoint.position.x, eventPoint.position.y)
+                }
+            }
+
+
             Component.onCompleted: {
                 pieceContainer.updatePieces()
             }
@@ -120,13 +167,6 @@ Item{
             Connections{
                 target: games
                 function onPiecesChanged() {pieceContainer.updatePieces()}
-            }
-
-            MouseArea{
-                anchors.fill: parent
-                onClicked: function(mouse){
-
-                }
             }
 
         }
@@ -142,6 +182,7 @@ Item{
             color: "#f0dfbd"
             border.width: 2
             border.color: "#8c6239"
+            clip: true
 
 
 

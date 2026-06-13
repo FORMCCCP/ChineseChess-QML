@@ -1,10 +1,17 @@
-#ifndef ROOMMODEL_H
-#define ROOMMODEL_H
+#pragma once
 
-class RoomModel
+#include <QAbstractListModel>
+
+class RoomModel : public QAbstractListModel
 {
+    Q_OBJECT
 public:
-    RoomModel();
+    explicit RoomModel(QObject* parent = nullptr);
+
+
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
 };
 
-#endif // ROOMMODEL_H
+

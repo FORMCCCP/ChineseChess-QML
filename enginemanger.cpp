@@ -1,3 +1,5 @@
 #include "enginemanger.h"
 
-EngineManger::EngineManger() {}
+EngineManger::EngineManger(QObject* parent)
+    : QObject(parent)
+{}

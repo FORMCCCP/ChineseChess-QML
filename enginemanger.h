@@ -1,10 +1,10 @@
-#ifndef ENGINEMANGER_H
-#define ENGINEMANGER_H
+#pragma once
+#include <QObject>
 
-class EngineManger
+class EngineManger : public QObject
 {
+    Q_OBJECT
 public:
-    EngineManger();
+    explicit EngineManger(QObject* parent = nullptr);
 };
 
-#endif // ENGINEMANGER_H

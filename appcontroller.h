@@ -8,9 +8,9 @@
 #include "enumTypes.h"
 #include "enginemanger.h"
 #include "roomdiscovery.h"
-#include "nettcp.h"
 
 
+class NetTcp;
 class AppController : public QObject
 {
     Q_OBJECT

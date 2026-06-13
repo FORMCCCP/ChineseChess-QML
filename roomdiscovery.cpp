@@ -1,3 +1,5 @@
 #include "roomdiscovery.h"
 
-RoomDiscovery::RoomDiscovery() {}
+RoomDiscovery::RoomDiscovery(QObject* parent)
+    : QObject(parent)
+{}
