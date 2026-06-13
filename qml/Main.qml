@@ -19,7 +19,7 @@ ApplicationWindow {
 
     StackLayout{
         anchors.fill: parent
-        currentIndex: appController.pageIndex + 2
+        currentIndex: appController.pageIndex
 
 
         MainMenuPage{

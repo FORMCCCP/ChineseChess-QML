@@ -28,9 +28,9 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 18
                 spacing: 12
+
                 RowLayout{
                     // 标题
-
                     Label{
                         text: "局域网房间"
                         font.bold: true
@@ -74,6 +74,7 @@ Item {
                 }
 
                 TextField{
+                    // IP输入
                     id: ipField
                     text: "127.0.0.1"
                     color: "#ffffff"
@@ -86,7 +87,9 @@ Item {
                     placeholderText: "输入Ip地址"
                     placeholderTextColor: "#737373"
                 }
+
                 TextField{
+                    // 端口输入
                     id: portField
                     color: "#ffffff"
                     Layout.fillWidth: true
@@ -98,6 +101,7 @@ Item {
                     placeholderText: "输入端口"
                     placeholderTextColor: "#737373"
                 }
+
                 Button{
                     text: "加入房间"
                     Layout.fillWidth: true
@@ -111,11 +115,13 @@ Item {
                         border.width: 2
                     }
                 }
+
                 Item{
                     height: 20
                 }
 
                 TextField{
+                    // 房间名输入
                     id: roomNameField
                     text: "默认房间名"
                     color: "#ffffff"
