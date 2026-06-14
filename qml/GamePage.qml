@@ -146,7 +146,7 @@ Item{
                             item.y = gamePage.posY(piece.row) - gamePage.pieceSize / 2
                             item.source = piece.imageSource
                             item.visible = !piece.dead
-                            item.scale = piece.selected === piece.id ? 1.15 : 1.0
+                            item.scale = piece.selected === piece.id ? 1.17 : 1.0
                         }
                     }
                 }
@@ -155,7 +155,11 @@ Item{
 
             TapHandler{
                 onTapped: {
-                    console.log(eventPoint.position.x, eventPoint.position.y)
+                    console.log("在棋盘的相对坐标 : " + eventPoint.position.x + " , " + eventPoint.position.y)
+                    let xAndy = locateCell(eventPoint.position.x, eventPoint.position.y)
+
+                    console.log("行列 : " + xAndy.Row + " , " + xAndy.Col)
+                    games.clickCell(xAndy.Row, xAndy.Col)
                 }
             }
 

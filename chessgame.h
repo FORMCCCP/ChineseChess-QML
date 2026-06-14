@@ -20,7 +20,7 @@ public:
     // QVariantList possibleMove() const;
 
 
-    // Q_INVOKABLE void clickCell(int row, int col);// 点击处理
+    Q_INVOKABLE void clickCell(int row, int col);// 点击处理
 
 signals:
     void piecesChanged();            // 棋子状态变化
@@ -46,6 +46,29 @@ private:
     void rotatePiece(Piece& piece);     // 翻转棋子坐标
     QString imageSource(const Piece& piece) const;    // 图片资源
 
+
+    int getPieceId(int row, int col);   // 获取棋子id
+    void click(int pieceId, int row, int col);  // 点击处理
+    void trySelectPiece(int id);    // 尝试选择
+    bool canSelect(int id);         // 阵营是否相同
+    void tryMovePiece(int killId, int row, int col);// 移动处理
+    bool sameColor(int id1, int id2); // 两个棋子是否是同阵营
+    bool isMoveLegal(int killId, int row, int col); // 移动是否合法
+    bool canMove(int killId, int row, int col); // 移动规则
+    bool canMoveKing(int row, int col, int killid);
+    bool canMoveSHI(int row, int col);
+    bool canMoveXIANG(int row, int col);
+    bool canMoveMA(int row, int col);
+    bool canMoveCHE(int row, int col);
+    bool canMovePAO(int row, int col, int killid);
+    bool canMoveBING(int row, int col);
+    bool isBottonSide(int pieceId); // 是否为底部玩家
+    int getPieceCountAtLine(int frow, int fcol, int trow, int tcol);    // 直线上棋子个数
+    int relation(int frow, int fcol, int trow, int tcol);   // 起始坐标和移动坐标之间的关系公式
+    bool isAttacked(int row, int col);       // 是否会被攻击
+    bool isChecked(bool side);          // 将军判断
+
+    void movePiece(int row, int col);
 
 
 
