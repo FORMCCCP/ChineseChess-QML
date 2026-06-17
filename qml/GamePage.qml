@@ -89,8 +89,11 @@ Item{
                 }
             }
 
+            property bool animateEnable: true   // 动画启动标识
+
             function updateBoardMetrics() {
                 // 更新棋盘相关属性
+                boardId.animateEnable = false
                 if (board.imageWidth > 0 && board.imageHeight > 0) {
                     boardOffsetX = board.imageX + board.imageWidth * 0.124
                     boardOffsetY = board.imageY + board.imageHeight * 0.0614
@@ -100,31 +103,19 @@ Item{
                     // 强制刷新棋子位置
                     pieceContainer.updatePieces()
                 }
+                boardId.animateEnable = true
             }
+
+
 
 
             Repeater{
                 id: pieceContainer
                 model: 32
 
-                delegate: Image{
-                    visible: false
-                    width: gamePage.pieceSize
-                    height: gamePage.pieceSize
-
-
-                    Behavior on x{
-                        NumberAnimation{
-                            duration: 120
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                    Behavior on y{
-                        NumberAnimation{
-                            duration: 120
-                            easing.type: Easing.OutCubic
-                        }
-                    }
+                delegate: PieceAnimation{
+                    id: pieceDelegate
+                    animationEnabled: boardId.animateEnable
                 }
 
                 function updatePieces(){
@@ -151,6 +142,8 @@ Item{
                     }
                 }
             }
+
+
 
 
             TapHandler{

@@ -22,6 +22,7 @@ qt_add_qml_module(appChinese_Chess_Game
                     qml/GamePage.qml
                     qml/NetPage.qml
                     qml/DialogHint.qml
+                    qml/PieceAnimation.qml
     SOURCES appcontroller.h appcontroller.cpp
     SOURCES chessgame.h chessgame.cpp
     SOURCES enginemanger.h enginemanger.cpp

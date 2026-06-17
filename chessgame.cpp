@@ -1,5 +1,5 @@
 #include "chessgame.h"
-
+#include "Step.h"
 #include <QDebug>
 
 ChessGame::ChessGame(QObject* parent)
@@ -154,7 +154,7 @@ void ChessGame::tryMovePiece(int killId, int row, int col){
 
     if(!isMoveLegal(killId, row, col)) return;
 
-    movePiece(row, col);
+    move(row, col, killId);
 }
 
 bool ChessGame::sameColor(int id1, int id2){
@@ -385,7 +385,32 @@ bool ChessGame::isChecked(bool side){
     return isAttacked(pieces_[kingId].row, pieces_[kingId].col);
 }
 
+void ChessGame::move(int row, int col, int killid){
+    // 移动处理
+    const int fromRow = pieces_[selectedId_].row;
+    const int fromCol = pieces_[selectedId_].col;
 
+    saveStep(fromRow, fromCol, row, col, selectedId_, killid);
+
+    lastMove_["fromRow"] = fromRow;
+    lastMove_["fromCol"] = fromCol;
+    lastMove_["toRow"] = row;
+    lastMove_["toCol"] = col;
+    killPiece(killid);
+    movePiece(row, col);
+    selectedId_ = -1;
+
+
+    emit piecesChanged();
+}
+
+void ChessGame::killPiece(int killid){
+    // 杀死棋子
+    if(killid != -1){
+        qDebug()<< killid << "被吃";
+        pieces_[killid].dead = true;
+    }
+}
 
 
 
@@ -400,4 +425,9 @@ void ChessGame::movePiece(int row, int col){
     selectedId_ = -1;
 
     emit piecesChanged();
+}
+
+void ChessGame::saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId){
+    // 保存移动
+    steps_.append(new Step(fromRow, fromCol, toRow, toCol, selectId, killId));
 }

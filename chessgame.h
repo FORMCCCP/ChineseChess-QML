@@ -67,13 +67,19 @@ private:
     int relation(int frow, int fcol, int trow, int tcol);   // 起始坐标和移动坐标之间的关系公式
     bool isAttacked(int row, int col);       // 是否会被攻击
     bool isChecked(bool side);          // 将军判断
+    void move(int row, int col, int killid);    // 移动相关处理
+    void killPiece(int killid);                 // 处死棋子
+    void movePiece(int row, int col);           // 移动执行
 
-    void movePiece(int row, int col);
 
+    // 保存移动
+    void saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId);
 
 
 
     QVector<Piece> pieces_;         // 棋子
+    QVector<Step*> steps_;
+    QVariantMap lastMove_;
     int selectedId_ = -1;       // 选中棋子ID
     bool turn_ = true;          // 当前回合
     bool side_;                 // 玩家阵营
