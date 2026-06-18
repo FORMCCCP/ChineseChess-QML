@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+
 Item{
     id: gamePage
 
@@ -43,6 +44,7 @@ Item{
 
 
     RowLayout{
+        id: rowsId
         anchors.fill: parent
         anchors.margins: 16
         spacing: 16
@@ -68,26 +70,29 @@ Item{
                 property real imageWidth: 0
                 property real imageHeight: 0
 
+
+                // 宽高发生变化时触发
                 onWidthChanged: updateBoarGeometry()
                 onHeightChanged: updateBoarGeometry()
                 Component.onCompleted: updateBoarGeometry()
-
 
                 function updateBoarGeometry() {
                     // 更新棋盘图片的坐标宽高
                     if (sourceSize.width === 0 || sourceSize.height === 0) return
 
                     // 计算缩放比例
-                    var scale = Math.min(width / sourceSize.width, height / sourceSize.height)
-                    imageWidth = sourceSize.width * scale
-                    imageHeight = sourceSize.height * scale
+                    imageWidth = paintedWidth
+                    imageHeight = paintedHeight
                     imageX = (width - imageWidth) / 2
                     imageY = (height - imageHeight) / 2
 
                     // 触发更新
                     boardId.updateBoardMetrics()
                 }
+
             }
+
+
 
             property bool animateEnable: true   // 动画启动标识
 
@@ -114,9 +119,9 @@ Item{
                 model: 32
 
                 delegate: PieceAnimation{
-                    id: pieceDelegate
                     animationEnabled: boardId.animateEnable
                 }
+
 
                 function updatePieces(){
                     // 更新棋子函数
@@ -143,16 +148,66 @@ Item{
                 }
             }
 
+            Canvas{
+                // 绘制：可移动点位以及移动轨迹
+                id: canvasPosId
+                anchors.fill: parent
+
+                onPaint:{
+                    const ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+
+                    const moves = games.possibleMove
+                    ctx.fillStyle = "#f3dc4f"
+                    for(let i=0; i<moves.length; ++i){
+                        const point = moves[i]
+                        ctx.beginPath()
+                        ctx.arc(gamePage.posX(point.col), gamePage.posY(point.row), 10, 0, Math.PI * 2)
+                        ctx.fill();
+                    }
+
+                    const move = games.lastMove
+                    if(move.fromRow !== undefined){
+                        const fx = gamePage.posX(move.fromCol)
+                        const fy = gamePage.posY(move.fromRow)
+                        const tx = gamePage.posX(move.toCol)
+                        const ty = gamePage.posY(move.toRow)
+
+                        let poss = mainWindow.width / 130
+
+                        ctx.strokeStyle = "rgba(160, 160, 160, 0.85)"
+                        ctx.lineWidth = poss
+                        ctx.beginPath()
+                        ctx.moveTo(fx, fy)
+                        ctx.lineTo(tx, ty)
+                        ctx.stroke()
+
+                        ctx.fillStyle = "rgba(160, 160, 160, 1)"
+                        ctx.beginPath()
+                        ctx.arc(fx, fy, poss, 0, Math.PI * 2)
+                        ctx.fill()
+
+
+                        ctx.fillStyle = "rgba(160, 160, 160, 0.6)"
+                        ctx.beginPath()
+                        ctx.arc(tx, ty, poss, 0, Math.PI * 2)
+                        ctx.fill()
+                    }
+                }
+            }
+
 
 
 
             TapHandler{
+                gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: {
-                    console.log("在棋盘的相对坐标 : " + eventPoint.position.x + " , " + eventPoint.position.y)
                     let xAndy = locateCell(eventPoint.position.x, eventPoint.position.y)
+                    games.clickCell(xAndy.Row, xAndy.Col)
 
                     console.log("行列 : " + xAndy.Row + " , " + xAndy.Col)
-                    games.clickCell(xAndy.Row, xAndy.Col)
+                    console.log("在棋盘的相对坐标 : " + eventPoint.position.x + " , " + eventPoint.position.y)
+
                 }
             }
 
@@ -164,6 +219,16 @@ Item{
             Connections{
                 target: games
                 function onPiecesChanged() {pieceContainer.updatePieces()}
+                function onPossibleMovesChanged() {canvasPosId.requestPaint()}
+                function onPieceSound() { soundId.pieceMoveSound.play()}
+            }
+
+            Connections{
+                target: mainWindow
+                function onVisibilityChanged() {
+                    board.updateBoarGeometry()
+                    canvasPosId.requestPaint()
+                }
             }
 
         }
@@ -236,8 +301,8 @@ Item{
             }
 
             Label{
-                visible: true
-                text: "将军提示"
+                visible: games.checkText.length > 0
+                text: games.checkText
                 font.pixelSize: 28
                 color: "#7a4900"
                 wrapMode: Text.WordWrap
@@ -268,11 +333,13 @@ Item{
                     border.width: 2
                 }
             }
+
+
             Button{
-                text: "返回菜单"
+                text: "设置"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
-                onClicked: appController.showMainMenu()
+                onClicked: settingId.open()
 
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"

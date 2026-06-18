@@ -28,6 +28,27 @@ QVariantList ChessGame::pieces() const{
     return list;
 }
 
+QString ChessGame::checkText() const{
+    return checkMessage_;
+}
+
+QVariantList ChessGame::possibleMove() const{
+    // 以选择棋子可移动点位
+    QVariantList list;
+    list.reserve(possibleMoves_.size());
+    for(const QPoint& point : possibleMoves_){
+        QVariantMap map;
+        map["row"] = point.x();
+        map["col"] = point.y();
+        list.append(map);
+    }
+    return list;
+}
+
+QVariantMap ChessGame::lastMove() const{
+    // 移动轨迹
+    return lastMove_;
+}
 
 
 
@@ -134,9 +155,13 @@ void ChessGame::trySelectPiece(int id){
     // 尝试选棋
     if(id == -1 || !canSelect(id)) return;
     if(id >= pieces_.size() || id < 0 ) return;
+    possibleMoves_.clear();
+
     selectedId_ = id;
 
+    findAllPossiblePos();
 
+    emit possibleMovesChanged();
     emit piecesChanged();
 }
 
@@ -399,9 +424,15 @@ void ChessGame::move(int row, int col, int killid){
     killPiece(killid);
     movePiece(row, col);
     selectedId_ = -1;
+    possibleMoves_.clear();
 
 
+    updateCheckState();
+
+    emit possibleMovesChanged();
     emit piecesChanged();
+    emit lastMoveChanged();
+    emit checkMessageChanged();
 }
 
 void ChessGame::killPiece(int killid){
@@ -421,10 +452,74 @@ void ChessGame::movePiece(int row, int col){
     pieces_[selectedId_].col = col;
 
     turn_ = !turn_;
-    // side_ = !side_;
-    selectedId_ = -1;
 
-    emit piecesChanged();
+
+    emit pieceSound();
+
+}
+
+void ChessGame::updateCheckState(){
+    // 检查将军状态
+    redCheck_ = isChecked(true);
+    blackCheck_ = isChecked(false);
+
+    if(turn_){
+        checkMessage_ = redCheck_ ? QString("红方被将军") : QString();
+    }else{
+        checkMessage_ = blackCheck_ ? QString("黑方被将军") : QString();
+    }
+}
+
+bool ChessGame::hasAnyLegalMove(bool side){
+    // side阵营还有没有合法走法
+    for(const Piece& piece: pieces_){
+        if(piece.dead || piece.red != side) continue;
+        for(int row = 0; row < 10; row++){
+            for(int col = 0; col < 9; col++){
+                int killid = getPieceId(row, col);
+                if(killid != -1 && sameColor(piece.id, killid)) continue;
+                const int preSelectId = selectedId_;
+                selectedId_ = piece.id;
+                if(isMoveLegal(killid, row, col)){
+                    selectedId_ = preSelectId;
+                    return true;
+                }
+                selectedId_ = preSelectId;
+            }
+        }
+    }
+    return false;
+}
+
+bool ChessGame::updataGameOverState(){
+    // 检查游戏是否结束
+    if(hasAnyLegalMove(turn_)){
+        return false;
+    }
+
+    bool checked = turn_ ? redCheck_ : blackCheck_;
+    if(turn_){
+        gameOverText_ = checked ? QString("红方被将死，黑方获胜")
+                                : QString("红方无合法走法，黑方获胜");
+    }else{
+        gameOverText_ = checked ? QString("黑方被将死，红方获胜")
+                                : QString("黑方无合法走法，红方获胜");
+    }
+    gameOver_ = true;
+    return true;
+}
+
+void ChessGame::findAllPossiblePos(){
+    // 找到已选择棋子所有能移动的点位
+    for(int row = 0; row<10; ++row){
+        for(int col = 0; col<9; ++col){
+            int killid = getPieceId(row, col);
+            if(killid != -1 && sameColor(selectedId_, killid)) continue;
+            if(isMoveLegal(killid, row, col)){
+                possibleMoves_.append(QPoint(row, col));
+            }
+        }
+    }
 }
 
 void ChessGame::saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId){

@@ -11,19 +11,30 @@ class ChessGame : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantList pieces READ pieces NOTIFY piecesChanged)
+    Q_PROPERTY(QString checkText READ checkText NOTIFY checkMessageChanged)
+    Q_PROPERTY(QVariantList possibleMove READ possibleMove NOTIFY possibleMovesChanged)
+    Q_PROPERTY(QVariantMap lastMove READ lastMove NOTIFY lastMoveChanged)
 
 
 public:
     explicit ChessGame(QObject *parent = nullptr);
 
     QVariantList pieces() const;
-    // QVariantList possibleMove() const;
+    QString checkText() const;
+    QVariantList possibleMove() const;
+    QVariantMap lastMove() const;
 
 
     Q_INVOKABLE void clickCell(int row, int col);// 点击处理
 
 signals:
     void piecesChanged();            // 棋子状态变化
+    void checkMessageChanged();      // 将军文本变化
+    void possibleMovesChanged();     // 可以移动的点位变化
+    void lastMoveChanged();
+
+
+    void pieceSound();               // 触发棋子音效
 
 
 private:
@@ -70,7 +81,10 @@ private:
     void move(int row, int col, int killid);    // 移动相关处理
     void killPiece(int killid);                 // 处死棋子
     void movePiece(int row, int col);           // 移动执行
-
+    void updateCheckState();            // 检查将军状态
+    bool hasAnyLegalMove(bool side);    // 还有没有合法走法
+    bool updataGameOverState();         // 检查游戏是否结束
+    void findAllPossiblePos();
 
     // 保存移动
     void saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId);
@@ -78,8 +92,9 @@ private:
 
 
     QVector<Piece> pieces_;         // 棋子
-    QVector<Step*> steps_;
+    QVector<Step*> steps_;          // 移动记录
     QVariantMap lastMove_;
+    QVector<QPoint> possibleMoves_; // 可能的点位
     int selectedId_ = -1;       // 选中棋子ID
     bool turn_ = true;          // 当前回合
     bool side_;                 // 玩家阵营

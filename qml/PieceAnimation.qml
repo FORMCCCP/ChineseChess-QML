@@ -12,15 +12,16 @@ Image{
     Behavior on x{
         enabled: piece.animationEnabled
         NumberAnimation{
-            duration: 120
+            duration: 150
             easing.type: Easing.OutCubic
         }
     }
     Behavior on y{
         enabled: piece.animationEnabled
         NumberAnimation{
-            duration: 120
+            duration: 150
             easing.type: Easing.OutCubic
         }
     }
+
 }
