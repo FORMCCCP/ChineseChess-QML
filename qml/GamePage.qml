@@ -157,15 +157,6 @@ Item{
                     const ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
 
-                    const moves = games.possibleMove
-                    ctx.fillStyle = "#f3dc4f"
-                    for(let i=0; i<moves.length; ++i){
-                        const point = moves[i]
-                        ctx.beginPath()
-                        ctx.arc(gamePage.posX(point.col), gamePage.posY(point.row), 10, 0, Math.PI * 2)
-                        ctx.fill();
-                    }
-
                     const move = games.lastMove
                     if(move.fromRow !== undefined){
                         const fx = gamePage.posX(move.fromCol)
@@ -192,6 +183,15 @@ Item{
                         ctx.beginPath()
                         ctx.arc(tx, ty, poss, 0, Math.PI * 2)
                         ctx.fill()
+                    }
+
+                    const moves = games.possibleMove
+                    ctx.fillStyle = "#f3dc4f"
+                    for(let i=0; i<moves.length; ++i){
+                        const point = moves[i]
+                        ctx.beginPath()
+                        ctx.arc(gamePage.posX(point.col), gamePage.posY(point.row), 10, 0, Math.PI * 2)
+                        ctx.fill();
                     }
                 }
             }
@@ -221,6 +221,7 @@ Item{
                 function onPiecesChanged() {pieceContainer.updatePieces()}
                 function onPossibleMovesChanged() {canvasPosId.requestPaint()}
                 function onPieceSound() { soundId.pieceMoveSound.play()}
+                function onCheckSound() {soundId.checkSound.play()}
             }
 
             Connections{

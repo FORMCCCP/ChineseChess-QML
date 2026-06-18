@@ -77,10 +77,10 @@ Popup{
                 to: 1.0
                 value: 0.7
 
-                onMoved: soundId.moveSoundVolume = value
+                onMoved: soundId.soundVolunme = value
                 onValueChanged: {
                     if(pressed){
-                        soundId.moveSoundVolume = value
+                        soundId.soundVolunme = value
                     }
                 }
 

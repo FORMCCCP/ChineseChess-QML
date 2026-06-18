@@ -19,5 +19,6 @@
         <file>images/redSHI.png</file>
         <file>images/redXIANG.png</file>
         <file>sound/pieceMoveSound.wav</file>
+        <file>sound/checkSound.wav</file>
     </qresource>
 </RCC>

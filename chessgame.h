@@ -35,6 +35,7 @@ signals:
 
 
     void pieceSound();               // 触发棋子音效
+    void checkSound();               // 触发将军音效
 
 
 private:

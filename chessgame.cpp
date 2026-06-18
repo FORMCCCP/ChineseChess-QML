@@ -130,6 +130,8 @@ QString ChessGame::imageSource(const Piece& piece) const{
 
 int ChessGame::getPieceId(int row, int col){
     // 根据行列获取棋子
+    if (row < 0 || row >= 10 || col < 0 || col >= 9) return -1;
+
     for(const Piece& piece : pieces_){
         if(piece.dead) continue;
         if(piece.row == row && piece.col == col){
@@ -153,12 +155,11 @@ void ChessGame::click(int pieceId, int row, int col){
 
 void ChessGame::trySelectPiece(int id){
     // 尝试选棋
-    if(id == -1 || !canSelect(id)) return;
+    if(id == -1 || id < 0 || id > pieces_.size() || !canSelect(id)) return;
     if(id >= pieces_.size() || id < 0 ) return;
+
     possibleMoves_.clear();
-
     selectedId_ = id;
-
     findAllPossiblePos();
 
     emit possibleMovesChanged();
@@ -198,7 +199,7 @@ bool ChessGame::isMoveLegal(int killId, int row, int col){
     pieces_[selectedId_].row = row;
     pieces_[selectedId_].col = col;
     if(killId != -1){
-        pieces_[selectedId_].dead = true;
+        pieces_[killId].dead = true;
     }
 
     bool safe = !isChecked(pieces_[selectedId_].red);
@@ -206,7 +207,7 @@ bool ChessGame::isMoveLegal(int killId, int row, int col){
     pieces_[selectedId_].row = preRow;
     pieces_[selectedId_].col = preCol;
     if(killId != -1){
-        pieces_[selectedId_].dead = false;
+        pieces_[killId].dead = false;
     }
     return safe;
 }
@@ -280,6 +281,7 @@ bool ChessGame::canMoveMA(int row, int col){
     const int frow = pieces_[selectedId_].row;
     const int fcol = pieces_[selectedId_].col;
     if(relation(frow, fcol, row, col) != 5) return false;
+    if(qAbs(frow - row) == 5 || qAbs(fcol - col) == 5) return false;
 
     // 别马腿
     const int drow = row - frow;
@@ -468,6 +470,8 @@ void ChessGame::updateCheckState(){
     }else{
         checkMessage_ = blackCheck_ ? QString("黑方被将军") : QString();
     }
+
+    if(redCheck_ || blackCheck_) emit checkSound();
 }
 
 bool ChessGame::hasAnyLegalMove(bool side){
