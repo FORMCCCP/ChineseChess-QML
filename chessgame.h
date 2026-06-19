@@ -4,7 +4,6 @@
 #include <QVariantMap>
 #include <QPoint>
 
-#include "enumTypes.h"
 
 class Step;
 class ChessGame : public QObject
@@ -14,7 +13,11 @@ class ChessGame : public QObject
     Q_PROPERTY(QString checkText READ checkText NOTIFY checkMessageChanged)
     Q_PROPERTY(QVariantList possibleMove READ possibleMove NOTIFY possibleMovesChanged)
     Q_PROPERTY(QVariantMap lastMove READ lastMove NOTIFY lastMoveChanged)
-
+    Q_PROPERTY(QString modeText READ modeText NOTIFY modeChanged)
+    Q_PROPERTY(bool side READ side NOTIFY sideInit)
+    Q_PROPERTY(bool turn READ turn NOTIFY turnChanged)
+    Q_PROPERTY(int turnCount READ turnCount NOTIFY turnChanged)
+    Q_PROPERTY(bool aiThinking READ aiThinking NOTIFY aiThinkingChanged)
 
 public:
     explicit ChessGame(QObject *parent = nullptr);
@@ -23,19 +26,33 @@ public:
     QString checkText() const;
     QVariantList possibleMove() const;
     QVariantMap lastMove() const;
+    QString modeText() const;
+    bool side() const;
+    bool turn() const;
+    int turnCount() const;
+    bool aiThinking() const;
 
 
     Q_INVOKABLE void clickCell(int row, int col);// 点击处理
+
+    void startAiGame();                         // 开始人机对战
+
 
 signals:
     void piecesChanged();            // 棋子状态变化
     void checkMessageChanged();      // 将军文本变化
     void possibleMovesChanged();     // 可以移动的点位变化
     void lastMoveChanged();
+    void modeChanged();
+    void sideInit();
+    void turnChanged();
+    void aiThinkingChanged();
 
 
     void pieceSound();               // 触发棋子音效
     void checkSound();               // 触发将军音效
+    void openMusic();                // 打开音乐
+    void closeMusic();               // 关闭音乐
 
 
 private:

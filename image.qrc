@@ -20,5 +20,6 @@
         <file>images/redXIANG.png</file>
         <file>sound/pieceMoveSound.wav</file>
         <file>sound/checkSound.wav</file>
+        <file>sound/Lanlinwang.mp3</file>
     </qresource>
 </RCC>

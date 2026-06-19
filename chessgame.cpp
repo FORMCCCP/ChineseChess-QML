@@ -5,9 +5,8 @@
 ChessGame::ChessGame(QObject* parent)
     : QObject(parent)
 {
-    loadPieces(true); // 测试
-    turn_ = true;
-    side_ = true;
+    startAiGame();
+
 
 }
 
@@ -50,6 +49,30 @@ QVariantMap ChessGame::lastMove() const{
     return lastMove_;
 }
 
+QString ChessGame::modeText() const{
+    // 模式文本
+    if(mode_ == AiMode) return QString("人机对战");
+    if(mode_ == NetMode) return QString("网络对战");
+    return QString("游戏未开始");
+}
+
+bool ChessGame::side() const{
+    return side_;
+}
+
+bool ChessGame::turn() const{
+    return turn_;
+}
+
+int ChessGame::turnCount() const{
+    return turnCount_;
+}
+
+bool ChessGame::aiThinking() const{
+    return aiThinking_;
+}
+
+
 
 
 
@@ -57,10 +80,30 @@ void ChessGame::clickCell(int row, int col){
     // 点击处理
 
     // if(side_ != turn_) return;
+    if(mode_ == NoMode) return;
 
     const int pieceId = getPieceId(row, col);
 
     click(pieceId, row, col);
+}
+
+void ChessGame::startAiGame(){
+    // 开始人机对战
+    turn_ = true;
+    side_ = true;
+    gameBegin_ = true;
+    mode_ = AiMode;
+    loadPieces(true);
+
+
+    emit piecesChanged();
+    emit checkMessageChanged();
+    emit possibleMovesChanged();
+    emit lastMoveChanged();
+    emit modeChanged();
+    emit sideInit();
+    emit turnChanged();
+    emit openMusic();
 }
 
 void ChessGame::loadPieces(bool rotateForRed){
@@ -427,7 +470,9 @@ void ChessGame::move(int row, int col, int killid){
     movePiece(row, col);
     selectedId_ = -1;
     possibleMoves_.clear();
-
+    if(turn_ == true){
+        turnCount_++;
+    }
 
     updateCheckState();
 
@@ -435,6 +480,8 @@ void ChessGame::move(int row, int col, int killid){
     emit piecesChanged();
     emit lastMoveChanged();
     emit checkMessageChanged();
+    emit pieceSound();
+    emit turnChanged();
 }
 
 void ChessGame::killPiece(int killid){
@@ -454,10 +501,6 @@ void ChessGame::movePiece(int row, int col){
     pieces_[selectedId_].col = col;
 
     turn_ = !turn_;
-
-
-    emit pieceSound();
-
 }
 
 void ChessGame::updateCheckState(){

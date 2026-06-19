@@ -65,22 +65,48 @@ Popup{
         }
 
         RowLayout{
-            spacing: 10
-            Text{
+            spacing: 5
+            Label{
                 text: "音效"
+                font.pixelSize: 14
+            }
+            Item{
+                Layout.fillWidth: true
             }
 
             Slider{
                 id: soundVolumeSlider
-                Layout.fillWidth: true
+                Layout.preferredWidth: backMusicSlider.width
                 from: 0.0
                 to: 1.0
-                value: 0.7
+                value: 0.8
 
                 onMoved: soundId.soundVolunme = value
                 onValueChanged: {
                     if(pressed){
                         soundId.soundVolunme = value
+                    }
+                }
+
+            }
+        }
+        RowLayout{
+            spacing: 10
+            Label{
+                text: "背景音乐"
+                font.pixelSize: 14
+            }
+
+            Slider{
+                id: backMusicSlider
+                Layout.fillWidth: true
+                from: 0.0
+                to: 1.0
+                value: 0.8
+                onMoved: soundId.musicVolunme = value
+                onValueChanged: {
+                    if(pressed){
+                        soundId.musicVolunme = value
                     }
                 }
 

@@ -222,6 +222,8 @@ Item{
                 function onPossibleMovesChanged() {canvasPosId.requestPaint()}
                 function onPieceSound() { soundId.pieceMoveSound.play()}
                 function onCheckSound() {soundId.checkSound.play()}
+                function onOpenMusic() {soundId.backMusic.play()}
+                function onCloseMusic() {soundId.backMusic.stop()}
             }
 
             Connections{
@@ -255,7 +257,7 @@ Item{
                 spacing: 12
             Label{
                 // 游戏模式
-                text: "游戏模式"
+                text: games.modeText
                 font.pixelSize: 26
                 font.bold: true
                 color: "#3d2513"
@@ -271,8 +273,10 @@ Item{
 
                 }
                 Label{
-                    text: "阵营"
+                    text: games.turn ? "红方" : "黑方"
+                    color: games.turn ? "red" : "black"
                     font.pixelSize: 26
+                    font.bold: true
                     Layout.alignment: Text.AlignHCenter | Text.AlignVCenter
                 }
             }
@@ -284,18 +288,19 @@ Item{
                      color: "#3d2513"
                 }
                 Label{
-                    text: "未分配"
+                    text: games.side ? "红方" : "黑方"
+                    color: games.side ? "red" : "black"
                     font.pixelSize: 20
                 }
             }
             Label{
-                text: "回合: "
+                text: "回合: " + games.turnCount
                 font.pixelSize: 20
                 color: "#3d2513"
             }
 
             Label{
-                visible: true
+                visible: games.aiThinking
                 text: "ai思考中"
                 font.pixelSize: 20
                 color: "#80461b"
