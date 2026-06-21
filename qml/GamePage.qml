@@ -13,6 +13,9 @@ Item{
     property int pieceSize: 0     // 棋子大小
 
 
+
+
+
     // 行列转换成像素坐标
     function posX(col){
         return boardOffsetX + cellSize * col
@@ -74,7 +77,9 @@ Item{
                 // 宽高发生变化时触发
                 onWidthChanged: updateBoarGeometry()
                 onHeightChanged: updateBoarGeometry()
+                onPaintedGeometryChanged: updateBoarGeometry()
                 Component.onCompleted: updateBoarGeometry()
+
 
                 function updateBoarGeometry() {
                     // 更新棋盘图片的坐标宽高
@@ -88,6 +93,7 @@ Item{
 
                     // 触发更新
                     boardId.updateBoardMetrics()
+
                 }
 
             }
@@ -134,6 +140,7 @@ Item{
                             }
                             return
                         }
+
                     for(let i = 0; i < pieces.length; ++i){
                         const piece = pieces[i]
                         const item = pieceContainer.itemAt(piece.id)
@@ -254,20 +261,20 @@ Item{
             ColumnLayout{
                 anchors.fill: parent
                 anchors.margins: 18
-                spacing: 12
+                spacing: mainWindow.width / 80
+
             Label{
                 // 游戏模式
                 text: games.modeText
-                font.pixelSize: 26
+                font.pixelSize: mainWindow.width / 28
                 font.bold: true
                 color: "#3d2513"
             }
             RowLayout{
                 spacing: 10
                 Label{
-                    // anchors.centerIn: parent.horizontalCenter
                     text: "当前执棋子: "
-                    font.pixelSize: 20
+                    font.pixelSize: mainWindow.width / 50
                     color: "#3d2513"
                     Layout.alignment: Text.AlignHCenter | Text.AlignVCenter
 
@@ -275,7 +282,7 @@ Item{
                 Label{
                     text: games.turn ? "红方" : "黑方"
                     color: games.turn ? "red" : "black"
-                    font.pixelSize: 26
+                    font.pixelSize: mainWindow.width / 46
                     font.bold: true
                     Layout.alignment: Text.AlignHCenter | Text.AlignVCenter
                 }
@@ -284,32 +291,32 @@ Item{
                 spacing: 10
                 Label{
                     text: "我的阵营: "
-                    font.pixelSize: 20
+                    font.pixelSize: mainWindow.width / 50
                      color: "#3d2513"
                 }
                 Label{
                     text: games.side ? "红方" : "黑方"
                     color: games.side ? "red" : "black"
-                    font.pixelSize: 20
+                    font.pixelSize: mainWindow.width / 46
                 }
             }
             Label{
                 text: "回合: " + games.turnCount
-                font.pixelSize: 20
+                font.pixelSize: mainWindow.width/ 50
                 color: "#3d2513"
             }
 
             Label{
                 visible: games.aiThinking
                 text: "ai思考中"
-                font.pixelSize: 20
+                font.pixelSize: mainWindow.width / 46
                 color: "#80461b"
             }
 
             Label{
                 visible: games.checkText.length > 0
                 text: games.checkText
-                font.pixelSize: 28
+                font.pixelSize: mainWindow.width / 46
                 color: "#7a4900"
                 wrapMode: Text.WordWrap
             }
@@ -320,10 +327,12 @@ Item{
             Button{
                 text: "悔棋"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
+                Layout.preferredHeight: mainWindow.width / 37
+                font.pixelSize: mainWindow.width / 60
+                onClicked: appController.requestUndo()
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
-                    radius: 15
+                    radius: mainWindow.width / 18
                     border.color: "#2c1c0d"
                     border.width: 2
                 }
@@ -331,10 +340,12 @@ Item{
             Button{
                 text: "认输"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
+                Layout.preferredHeight: mainWindow.width / 37
+                font.pixelSize: mainWindow.width / 60
+                onClicked: appController.surconfirmeRender()
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
-                    radius: 15
+                    radius: mainWindow.width / 18
                     border.color: "#2c1c0d"
                     border.width: 2
                 }
@@ -344,17 +355,58 @@ Item{
             Button{
                 text: "设置"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
+                Layout.preferredHeight: mainWindow.width / 37
+                font.pixelSize: mainWindow.width / 60
                 onClicked: settingId.open()
 
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
-                    radius: 15
+                    radius: mainWindow.width / 18
                     border.color: "#2c1c0d"
                     border.width: 2
                     }
                 }
             }
+        }
+    }
+
+
+
+
+
+
+
+
+
+    Rectangle{
+        // 游戏结算界面
+        id: overGameId
+        anchors.fill: parent
+        visible: games.gameOver
+        color: Qt.rgba(147, 120, 100, 0.6)
+
+        Column{
+            anchors.centerIn: parent
+            spacing: 20
+            Label{
+                id: overText
+                text: games.gameOverText
+                font.pixelSize: mainWindow.width / 26
+                color: games.turn ? "black" : "red"
+                horizontalAlignment: Text.AlignHCenter
+                width: overGameId.width
+            }
+            Label{
+                text: "点击任意处退出游戏"
+                color: "black"
+                font.pixelSize: mainWindow.width / 62
+                horizontalAlignment: Text.AlignHCenter
+                width: overGameId.width
+            }
+        }
+        MouseArea{
+            anchors.fill: parent
+            onClicked: appController.showMainMenu()
         }
     }
 }

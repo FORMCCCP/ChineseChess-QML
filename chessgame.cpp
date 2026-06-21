@@ -5,8 +5,6 @@
 ChessGame::ChessGame(QObject* parent)
     : QObject(parent)
 {
-    startAiGame();
-
 
 }
 
@@ -24,6 +22,7 @@ QVariantList ChessGame::pieces() const{
         map["selected"] = selectedId_;
         list.append(map);
     }
+
     return list;
 }
 
@@ -72,14 +71,26 @@ bool ChessGame::aiThinking() const{
     return aiThinking_;
 }
 
+bool ChessGame::gameOver() const{
+    return gameOver_;
+}
+QString ChessGame::gameOverText() const{
+    return gameOverText_;
+}
 
+
+
+bool ChessGame::localTurn() const{
+    // 是否是本地的回合
+    return side_ == turn_;
+}
 
 
 
 void ChessGame::clickCell(int row, int col){
     // 点击处理
 
-    // if(side_ != turn_) return;
+    if(side_ != turn_) return;
     if(mode_ == NoMode) return;
 
     const int pieceId = getPieceId(row, col);
@@ -87,12 +98,26 @@ void ChessGame::clickCell(int row, int col){
     click(pieceId, row, col);
 }
 
+void ChessGame::clearBoard(){
+    // 清空棋盘
+    resetState();
+
+    emit piecesChanged();
+    emit checkMessageChanged();
+    emit possibleMovesChanged();
+    emit lastMoveChanged();
+    emit modeChanged();
+    emit sideInit();
+    emit turnChanged();
+}
+
 void ChessGame::startAiGame(){
     // 开始人机对战
-    turn_ = true;
+    resetState();
+    mode_ = AiMode;
     side_ = true;
     gameBegin_ = true;
-    mode_ = AiMode;
+
     loadPieces(true);
 
 
@@ -103,7 +128,49 @@ void ChessGame::startAiGame(){
     emit modeChanged();
     emit sideInit();
     emit turnChanged();
+    emit gameOverChanged();
     emit openMusic();
+}
+
+void ChessGame::undoLastStep(){
+    // 悔棋
+    if(!steps_.isEmpty()) undoStep();
+    if(!steps_.isEmpty()) undoStep();
+}
+void ChessGame::surrender(){
+    // 认输
+    gameOver_ = true;
+    aiThinking_ = false;
+    gameOverText_ = side_ ? QString("红方认输") : QString("黑方认输");
+
+    emit aiThinkingChanged();
+    emit gameOverChanged();
+}
+
+
+
+
+void ChessGame::resetState(){
+    // 重置游戏状态
+    qDeleteAll(steps_);
+    steps_.clear();
+
+    pieces_.clear();
+    possibleMoves_.clear();
+    lastMove_.clear();
+
+    selectedId_ = -1;
+    turn_ = true;
+    side_ = true;
+    turnCount_ = 1;
+    redCheck_ = false;
+    blackCheck_ = false;
+    mode_ = NoMode;
+    checkMessage_.clear();
+    aiThinking_ = false;
+    gameOverText_.clear();
+    gameOver_ = false;
+    gameBegin_ = false;
 }
 
 void ChessGame::loadPieces(bool rotateForRed){
@@ -475,6 +542,10 @@ void ChessGame::move(int row, int col, int killid){
     }
 
     updateCheckState();
+    if(!updataGameOverState() && mode_ == AiMode){
+        aiThinking_ = !aiThinking_;
+        emit aiThinkingChanged();
+    }
 
     emit possibleMovesChanged();
     emit piecesChanged();
@@ -553,6 +624,9 @@ bool ChessGame::updataGameOverState(){
                                 : QString("黑方无合法走法，红方获胜");
     }
     gameOver_ = true;
+
+    emit gameOverChanged();
+    emit closeMusic();
     return true;
 }
 
@@ -572,4 +646,39 @@ void ChessGame::findAllPossiblePos(){
 void ChessGame::saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId){
     // 保存移动
     steps_.append(new Step(fromRow, fromCol, toRow, toCol, selectId, killId));
+}
+
+void ChessGame::undoStep(){
+    // 悔棋
+    if(turn_){
+        if(turnCount_ != 1){
+            --turnCount_;
+        }
+    }
+    if(turnCount_ == 1){
+        turn_ = true;
+    }
+
+    lastMove_.clear();
+    possibleMoves_.clear();
+
+    Step* step = steps_.last();
+    steps_.removeLast();
+
+    const int fromRow = step->getFrow();
+    const int fromCol = step->getFcol();
+    const int selectid = step->getMoveid();
+    const int killid = step->getKillid();
+    pieces_[selectid].row = fromRow;
+    pieces_[selectid].col = fromCol;
+    if(killid != -1){
+        pieces_[killid].dead = false;
+    }
+    updateCheckState();
+
+    emit piecesChanged();
+    emit possibleMovesChanged();
+    emit lastMoveChanged();
+    emit turnChanged();
+    emit checkMessageChanged();
 }

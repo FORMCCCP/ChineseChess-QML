@@ -4,6 +4,7 @@ import QtQuick.Layouts
 
 Popup{
 
+
     background: Rectangle{
         radius: 20
         gradient: Gradient{
@@ -33,16 +34,20 @@ Popup{
 
     ColumnLayout{
         anchors.centerIn: parent
+        anchors.margins: 12
         spacing: 24
+
 
         Button{
             text: "返回游戏"
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
+            font.pixelSize: settingId.width / 18
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredHeight: settingId.height / 9
+            Layout.preferredWidth: settingId.width / 6 * 5
             onClicked: close()
             background: Rectangle{
                 color: parent.hovered ? "#875d3a" : "#4e3723"
-                radius: 20
+                radius: settingId.width / 10
                 border.color: "#2c1c0d"
                 border.width: 2
             }
@@ -50,15 +55,17 @@ Popup{
 
         Button{
             text: "返回菜单"
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
+            font.pixelSize: settingId.width / 18
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredHeight: settingId.height / 9
+            Layout.preferredWidth: settingId.width / 6 * 5
             onClicked: {
                 close()
                 appController.showMainMenu()
             }
             background: Rectangle{
                 color: parent.hovered ? "#875d3a" : "#4e3723"
-                radius: 20
+                radius: settingId.width / 10
                 border.color: "#2c1c0d"
                 border.width: 2
             }
@@ -68,7 +75,7 @@ Popup{
             spacing: 5
             Label{
                 text: "音效"
-                font.pixelSize: 14
+                font.pixelSize: settingId.width / 22
             }
             Item{
                 Layout.fillWidth: true
@@ -94,7 +101,7 @@ Popup{
             spacing: 10
             Label{
                 text: "背景音乐"
-                font.pixelSize: 14
+                font.pixelSize: settingId.width / 22
             }
 
             Slider{

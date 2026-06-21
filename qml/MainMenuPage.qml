@@ -13,28 +13,30 @@ Item {
         }
     }
 
-    Column{
+    ColumnLayout{
         anchors.centerIn: parent
         spacing: 20
 
         Label{
+            Layout.alignment: Qt.AlignHCenter
             text: "中国象棋"
             font{
-                pixelSize: 40
+                pixelSize: mainWindow.width / 16
                 bold: true
             }
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment:  Text.AlignVCenter
-            width: 220
+            width: mainWindow.width / 4
         }
 
         Button{
-            width: 220
-            height: 54
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredHeight: mainWindow.height / 14
+            Layout.preferredWidth: mainWindow.width / 5
             text: "人机对战"
+            onClicked: aiGamesChoice.open()
 
-
-            font.pixelSize: 20
+            font.pixelSize: mainWindow.width / 45
             background: Rectangle{
                 radius: 18
                 color: parent.hovered ? "#5b3711" : "#cd8941"
@@ -44,12 +46,13 @@ Item {
         }
 
         Button{
-            width: 220
-            height: 54
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredHeight: mainWindow.height / 14
+            Layout.preferredWidth: mainWindow.width / 5
             text: "网络对战"
             onClicked: appController.showNetMenu()
 
-            font.pixelSize: 20
+            font.pixelSize: mainWindow.width / 45
             background: Rectangle{
                 radius: 18
                 color: parent.hovered ? "#5b3711" : "#cd8941"
@@ -59,8 +62,9 @@ Item {
         }
 
         Button{
-            width: 220
-            height: 54
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredHeight: mainWindow.height / 14
+            Layout.preferredWidth: mainWindow.width / 5
             text: "离开游戏"
             onClicked: Qt.quit()
 
@@ -70,7 +74,7 @@ Item {
                 color: "red"
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.pixelSize: 20
+                font.pixelSize: mainWindow.width / 45
             }
 
             background: Rectangle{
@@ -80,5 +84,81 @@ Item {
                 border.width: 2
             }
         }
+    }
+
+
+
+
+
+
+    Popup{
+        id: aiGamesChoice
+        anchors.centerIn: parent
+        width: mainWindow.width / 4
+        height: width / 2 * 3
+        background: Rectangle{
+            gradient: Gradient{
+                GradientStop{ position: 0.0; color: "#af5b00" }
+                GradientStop{ position: 1.0; color: "#bc8f5d" }
+            }
+            radius: 12
+            border.width: 2
+            border.color: "black"
+        }
+
+        ColumnLayout{
+            spacing: 10
+            anchors.fill: parent
+
+            RowLayout{
+                spacing: 12
+                Item{
+                    Layout.fillWidth: true
+                }
+
+                Label{
+                    id: closeLabel
+                    text: "X"
+                    font.bold: true
+                    font.pixelSize: 20
+                    color: "red"
+
+                    HoverHandler{
+                        id: hoverHandlerId
+                        cursorShape: Qt.PointingHandCursor
+                        onHoveredChanged: closeLabel.color = hovered ? "#370000" : "red"
+                    }
+
+                    TapHandler{
+                        onTapped: aiGamesChoice.close();
+                    }
+                }
+            }
+            Item{
+                Layout.fillHeight: true
+            }
+
+            Button{
+                Layout.alignment: Qt.AlignHCenter
+                text: "全新棋局"
+                font.pixelSize: Layout.preferredHeight / 2
+                Layout.preferredHeight: aiGamesChoice.height / 10
+                Layout.preferredWidth: height * 4
+                background: Rectangle{
+                    color: parent.hovered ? "#813d06" : "#935100"
+                    radius: 10
+                }
+
+                onClicked: {
+                    appController.startAiGame()
+                    aiGamesChoice.close()
+                }
+            }
+            Item{
+                Layout.fillHeight: true
+            }
+        }
+
+
     }
 }

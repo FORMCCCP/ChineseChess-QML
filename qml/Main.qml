@@ -25,7 +25,8 @@ ApplicationWindow {
     StackLayout{
         id: stackLayoutId
         anchors.fill: parent
-        currentIndex: appController.pageIndex + 2
+        currentIndex: appController.pageIndex
+
 
 
         MainMenuPage{
@@ -52,7 +53,7 @@ ApplicationWindow {
         modal: true
         closePolicy: Popup.NoAutoClose
         width: mainWindow.width / 4
-        height: width / 2 * 3
+        height: width / 3 * 4
     }
 
     DialogHint{

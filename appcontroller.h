@@ -26,8 +26,16 @@ public:
 
     int pageIndex() const;
 
-    Q_INVOKABLE void showMainMenu();
-    Q_INVOKABLE void showNetMenu();
+
+
+    Q_INVOKABLE void showMainMenu();    // 主页面
+    Q_INVOKABLE void showNetMenu();     // 网络界面
+    Q_INVOKABLE void startAiGame();     // 开始人机对战
+
+    Q_INVOKABLE void requestUndo();     // 悔棋请求
+    Q_INVOKABLE void surconfirmeRender();// 投降
+
+
 
 signals:
     void pageChanged();

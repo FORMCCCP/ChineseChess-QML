@@ -21,8 +21,29 @@ int AppController::pageIndex() const{
 void AppController::showMainMenu(){
     page_ = MenuPage;
     emit pageChanged();
+    emit game_->closeMusic();
 }
 void AppController::showNetMenu(){
     page_ = NetPage;
     emit pageChanged();
+}
+void AppController::startAiGame(){
+    // 开始人机对战
+    page_ = GamePage;
+    emit pageChanged();
+
+    game_->startAiGame();
+}
+void AppController::requestUndo(){
+    if(!game_->localTurn()){
+        return;
+    }
+
+
+    game_->undoLastStep();
+
+}
+
+void AppController::surconfirmeRender(){
+    game_->surrender();
 }

@@ -18,6 +18,8 @@ class ChessGame : public QObject
     Q_PROPERTY(bool turn READ turn NOTIFY turnChanged)
     Q_PROPERTY(int turnCount READ turnCount NOTIFY turnChanged)
     Q_PROPERTY(bool aiThinking READ aiThinking NOTIFY aiThinkingChanged)
+    Q_PROPERTY(bool gameOver READ gameOver NOTIFY gameOverChanged)
+    Q_PROPERTY(QString gameOverText READ gameOverText NOTIFY gameOverChanged)
 
 public:
     explicit ChessGame(QObject *parent = nullptr);
@@ -31,22 +33,30 @@ public:
     bool turn() const;
     int turnCount() const;
     bool aiThinking() const;
+    bool gameOver() const;
+    QString gameOverText() const;
+
+    bool localTurn() const;
 
 
     Q_INVOKABLE void clickCell(int row, int col);// 点击处理
 
+    void clearBoard();                          // 清空棋盘
     void startAiGame();                         // 开始人机对战
+    void undoLastStep();                        // 悔棋
+    void surrender();                           // 认输
 
 
 signals:
     void piecesChanged();            // 棋子状态变化
     void checkMessageChanged();      // 将军文本变化
     void possibleMovesChanged();     // 可以移动的点位变化
-    void lastMoveChanged();
-    void modeChanged();
-    void sideInit();
-    void turnChanged();
-    void aiThinkingChanged();
+    void lastMoveChanged();          // 最后一步轨迹
+    void modeChanged();              // 模式文本
+    void sideInit();                 // 初始化阵营
+    void turnChanged();              // 执棋变化
+    void aiThinkingChanged();        // ai思考
+    void gameOverChanged();          // 游戏结束
 
 
     void pieceSound();               // 触发棋子音效
@@ -106,7 +116,7 @@ private:
 
     // 保存移动
     void saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId);
-
+    void undoStep();
 
 
     QVector<Piece> pieces_;         // 棋子
