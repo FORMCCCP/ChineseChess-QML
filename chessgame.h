@@ -1,7 +1,9 @@
+// 龙玟吉负责部分
 #pragma once
 
 #include <QObject>
 #include <QVariantMap>
+#include <QByteArray>
 #include <QPoint>
 
 
@@ -45,6 +47,8 @@ public:
     void startAiGame();                         // 开始人机对战
     void undoLastStep();                        // 悔棋
     void surrender();                           // 认输
+
+    void loadEndGame(QJsonObject object);          // 加载残局
 
 
 signals:
@@ -123,6 +127,7 @@ private:
     QVector<Step*> steps_;          // 移动记录
     QVariantMap lastMove_;
     QVector<QPoint> possibleMoves_; // 可能的点位
+    QString endGameText_ = QString("新棋局");
     int selectedId_ = -1;       // 选中棋子ID
     bool turn_ = true;          // 当前回合
     bool side_;                 // 玩家阵营

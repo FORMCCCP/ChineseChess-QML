@@ -9,7 +9,7 @@ enum DialogTypes{
     ConfirmUndoDialog,
     UndoRequestDialog,
     InfoDialog,
-    SurdderDialog,
+    SurrenderDialog,
     DisConnectDialog,
 };
 

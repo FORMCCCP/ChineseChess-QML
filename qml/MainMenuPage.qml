@@ -94,12 +94,13 @@ Item {
     Popup{
         id: aiGamesChoice
         anchors.centerIn: parent
+        closePolicy: Popup.NoAutoClose
         width: mainWindow.width / 4
         height: width / 2 * 3
         background: Rectangle{
             gradient: Gradient{
                 GradientStop{ position: 0.0; color: "#af5b00" }
-                GradientStop{ position: 1.0; color: "#bc8f5d" }
+                GradientStop{ position: 1.0; color: "#f0dfbd" }
             }
             radius: 12
             border.width: 2
@@ -120,7 +121,7 @@ Item {
                     id: closeLabel
                     text: "X"
                     font.bold: true
-                    font.pixelSize: 20
+                    font.pixelSize: aiGamesChoice.width / 8
                     color: "red"
 
                     HoverHandler{
@@ -134,11 +135,10 @@ Item {
                     }
                 }
             }
-            Item{
-                Layout.fillHeight: true
-            }
+
 
             Button{
+                id: newGameId
                 Layout.alignment: Qt.AlignHCenter
                 text: "全新棋局"
                 font.pixelSize: Layout.preferredHeight / 2
@@ -154,8 +154,44 @@ Item {
                     aiGamesChoice.close()
                 }
             }
-            Item{
+            ListView{
+                id: endgames
                 Layout.fillHeight: true
+                Layout.fillWidth: true
+                clip: true
+
+                spacing: 8
+                model: appController.endGames
+                delegate: Rectangle{
+
+                    Label{
+                        anchors.centerIn: parent
+                        text: modelData.name
+                        font.pixelSize: newGameId.font.pixelSize
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    width: newGameId.Layout.preferredWidth
+                    height: newGameId.Layout.preferredHeight
+                    color: "#935100"
+                    radius: 10
+
+                    HoverHandler{
+                        id: hoverHandlerids
+                        onHoveredChanged: parent.color = hoverHandlerids.hovered  ? "#813d06" : "#935100"
+                    }
+
+                    TapHandler{
+                        onTapped: {
+                            appController.startAiGame()
+                            appController.loadEndGame(modelData.id)
+                            aiGamesChoice.close();
+                        }
+                    }
+
+                }
             }
         }
 

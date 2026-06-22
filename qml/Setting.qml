@@ -71,6 +71,10 @@ Popup{
             }
         }
 
+        Item{
+            Layout.preferredHeight: settingId.height / 10
+        }
+
         RowLayout{
             spacing: 5
             Label{

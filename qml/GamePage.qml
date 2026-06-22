@@ -259,6 +259,7 @@ Item{
 
 
             ColumnLayout{
+                visible: true
                 anchors.fill: parent
                 anchors.margins: 18
                 spacing: mainWindow.width / 80
@@ -266,7 +267,9 @@ Item{
             Label{
                 // 游戏模式
                 text: games.modeText
-                font.pixelSize: mainWindow.width / 28
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                font.pixelSize: mainWindow.width / 40
                 font.bold: true
                 color: "#3d2513"
             }
@@ -327,8 +330,8 @@ Item{
             Button{
                 text: "悔棋"
                 Layout.fillWidth: true
-                Layout.preferredHeight: mainWindow.width / 37
-                font.pixelSize: mainWindow.width / 60
+                Layout.preferredHeight: mainWindow.width / 40
+                font.pixelSize: mainWindow.width / 62
                 onClicked: appController.requestUndo()
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
@@ -340,8 +343,8 @@ Item{
             Button{
                 text: "认输"
                 Layout.fillWidth: true
-                Layout.preferredHeight: mainWindow.width / 37
-                font.pixelSize: mainWindow.width / 60
+                Layout.preferredHeight: mainWindow.width / 40
+                font.pixelSize: mainWindow.width / 62
                 onClicked: appController.surconfirmeRender()
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
@@ -355,8 +358,8 @@ Item{
             Button{
                 text: "设置"
                 Layout.fillWidth: true
-                Layout.preferredHeight: mainWindow.width / 37
-                font.pixelSize: mainWindow.width / 60
+                Layout.preferredHeight: mainWindow.width / 40
+                font.pixelSize: mainWindow.width / 62
                 onClicked: settingId.open()
 
                 background: Rectangle{
@@ -369,6 +372,30 @@ Item{
             }
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

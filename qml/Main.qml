@@ -14,8 +14,8 @@ ApplicationWindow {
     AppController{
         //AppController引入的实例
         id: appController
-
     }
+
     property var games: appController.game()
 
     Sound{

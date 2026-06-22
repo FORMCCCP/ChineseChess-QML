@@ -1,6 +1,10 @@
 #include "chessgame.h"
 #include "Step.h"
 #include <QDebug>
+#include <QJsonParseError>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QString>
 
 ChessGame::ChessGame(QObject* parent)
     : QObject(parent)
@@ -50,7 +54,7 @@ QVariantMap ChessGame::lastMove() const{
 
 QString ChessGame::modeText() const{
     // 模式文本
-    if(mode_ == AiMode) return QString("人机对战");
+    if(mode_ == AiMode) return QString("人机对战-" + endGameText_);
     if(mode_ == NetMode) return QString("网络对战");
     return QString("游戏未开始");
 }
@@ -90,7 +94,7 @@ bool ChessGame::localTurn() const{
 void ChessGame::clickCell(int row, int col){
     // 点击处理
 
-    if(side_ != turn_) return;
+    // if(side_ != turn_) return;
     if(mode_ == NoMode) return;
 
     const int pieceId = getPieceId(row, col);
@@ -134,6 +138,7 @@ void ChessGame::startAiGame(){
 
 void ChessGame::undoLastStep(){
     // 悔棋
+
     if(!steps_.isEmpty()) undoStep();
     if(!steps_.isEmpty()) undoStep();
 }
@@ -171,6 +176,7 @@ void ChessGame::resetState(){
     gameOverText_.clear();
     gameOver_ = false;
     gameBegin_ = false;
+    endGameText_ = QString("新棋局");
 }
 
 void ChessGame::loadPieces(bool rotateForRed){
@@ -681,4 +687,33 @@ void ChessGame::undoStep(){
     emit lastMoveChanged();
     emit turnChanged();
     emit checkMessageChanged();
+}
+
+
+void ChessGame::loadEndGame(QJsonObject object){
+    // 加载残局文件
+
+    QString name = object.value("name").toString();
+
+    QJsonObject boardObj = object["borad"].toObject();
+    for(auto id = boardObj.begin(); id!=boardObj.end(); id++){
+
+        int P_id = id.key().toInt();    // 键
+        if(P_id<0 || P_id>pieces_.size()) continue;
+
+        QJsonValue value = id.value();  // 值
+
+        bool dead = value[0].toBool();
+        pieces_[P_id].dead = !dead;
+        if(!dead) continue;
+
+        QString rowcols = value[1].toString();
+        pieces_[P_id].row = rowcols[0].digitValue();
+        pieces_[P_id].col = rowcols[1].digitValue();
+    }
+
+    endGameText_ = name;
+
+    emit piecesChanged();
+    emit modeChanged();
 }
