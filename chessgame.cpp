@@ -91,6 +91,8 @@ bool ChessGame::localTurn() const{
 
 
 
+
+
 void ChessGame::clickCell(int row, int col){
     // 点击处理
 
@@ -107,6 +109,7 @@ void ChessGame::clearBoard(){
     resetState();
 
     emit piecesChanged();
+    emit gameOverChanged();
     emit checkMessageChanged();
     emit possibleMovesChanged();
     emit lastMoveChanged();
@@ -114,6 +117,44 @@ void ChessGame::clearBoard(){
     emit sideInit();
     emit turnChanged();
 }
+void ChessGame::startReplayGame(QString endGameid, QString endGamename,QString mode, bool side){
+    resetState();
+    if(mode == "Ai对战"){
+        endGameId_ = endGameid;
+        endGameText_ = endGamename;
+        mode_ = AiMode;
+    }
+
+
+    loadPieces(side);
+
+    emit piecesChanged();
+    emit modeChanged();
+}
+
+void ChessGame::replayMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal){
+    if(killid != -1){
+        pieces_[killid].dead = true;
+    }
+
+    pieces_[moveid].row = trow;
+    pieces_[moveid].col = tcol;
+
+    if(emitSignal) emit piecesChanged();
+}
+void ChessGame::replaybackMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal){
+    if(killid != -1){
+        pieces_[killid].dead = false;
+    }
+    pieces_[moveid].row = frow;
+    pieces_[moveid].col = fcol;
+
+    if(emitSignal) emit piecesChanged();
+}
+
+
+
+
 
 void ChessGame::startAiGame(){
     // 开始人机对战
@@ -121,8 +162,12 @@ void ChessGame::startAiGame(){
     mode_ = AiMode;
     side_ = true;
     gameBegin_ = true;
-
+    endGameId_ = QString("new");
+    time_ = QDateTime::currentDateTime();
     loadPieces(true);
+
+
+
 
 
     emit piecesChanged();
@@ -146,7 +191,9 @@ void ChessGame::surrender(){
     // 认输
     gameOver_ = true;
     aiThinking_ = false;
-    gameOverText_ = side_ ? QString("红方认输") : QString("黑方认输");
+    gameOverText_ = turn_ ? QString("红方认输") : QString("黑方认输");
+
+    sendHistroy();
 
     emit aiThinkingChanged();
     emit gameOverChanged();
@@ -158,9 +205,9 @@ void ChessGame::surrender(){
 void ChessGame::resetState(){
     // 重置游戏状态
     qDeleteAll(steps_);
-    steps_.clear();
+    steps_.clear();     // 清空步骤记录
 
-    pieces_.clear();
+    pieces_.clear();    // 棋子清空
     possibleMoves_.clear();
     lastMove_.clear();
 
@@ -177,6 +224,8 @@ void ChessGame::resetState(){
     gameOver_ = false;
     gameBegin_ = false;
     endGameText_ = QString("新棋局");
+    endGameId_ = QString();
+    time_ = QDateTime();
 }
 
 void ChessGame::loadPieces(bool rotateForRed){
@@ -630,6 +679,7 @@ bool ChessGame::updataGameOverState(){
                                 : QString("黑方无合法走法，红方获胜");
     }
     gameOver_ = true;
+    sendHistroy();
 
     emit gameOverChanged();
     emit closeMusic();
@@ -694,6 +744,7 @@ void ChessGame::loadEndGame(QJsonObject object){
     // 加载残局文件
 
     QString name = object.value("name").toString();
+    QString id = object.value("id").toString();
 
     QJsonObject boardObj = object["borad"].toObject();
     for(auto id = boardObj.begin(); id!=boardObj.end(); id++){
@@ -713,7 +764,20 @@ void ChessGame::loadEndGame(QJsonObject object){
     }
 
     endGameText_ = name;
+    endGameId_ = id;
 
     emit piecesChanged();
     emit modeChanged();
+}
+
+void ChessGame::sendHistroy(){
+    // 发送关于历史战绩
+    if(mode_ == AiMode){
+        qDebug()<<"记录";
+        if(turn_ == side_){
+            emit saveBattle(steps_, time_, 0, endGameId_, endGameText_, QString("玩家"), QString("AI"), side_, static_cast<int>(Lost));
+        }else{
+            emit saveBattle(steps_, time_, 0, endGameId_, endGameText_, QString("玩家"), QString("AI"), side_, static_cast<int>(Win));
+        }
+    }
 }

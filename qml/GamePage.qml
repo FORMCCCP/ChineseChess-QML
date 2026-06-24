@@ -207,6 +207,7 @@ Item{
 
 
             TapHandler{
+                enabled: appController.playorReplay
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: {
                     let xAndy = locateCell(eventPoint.position.x, eventPoint.position.y)
@@ -259,7 +260,7 @@ Item{
 
 
             ColumnLayout{
-                visible: true
+                visible: appController.playorReplay
                 anchors.fill: parent
                 anchors.margins: 18
                 spacing: mainWindow.width / 80
@@ -273,6 +274,13 @@ Item{
                 font.bold: true
                 color: "#3d2513"
             }
+
+            Rectangle{
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: "#c9a87c"
+            }
+
             RowLayout{
                 spacing: 10
                 Label{
@@ -309,6 +317,12 @@ Item{
                 color: "#3d2513"
             }
 
+            Rectangle{
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: "#c9a87c"
+            }
+
             Label{
                 visible: games.aiThinking
                 text: "ai思考中"
@@ -329,10 +343,22 @@ Item{
 
             Button{
                 text: "悔棋"
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: parent.width * 0.68
                 Layout.preferredHeight: mainWindow.width / 40
                 font.pixelSize: mainWindow.width / 62
                 onClicked: appController.requestUndo()
+
+                contentItem: Label{
+                    anchors.fill: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: parent.text
+                    font.pixelSize: mainWindow.width / 62
+                    font.bold: true
+                    color: parent.enabled ? "#f5e6d0" : "#a09080"
+                }
+
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
                     radius: mainWindow.width / 18
@@ -342,10 +368,22 @@ Item{
             }
             Button{
                 text: "认输"
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: parent.width * 0.68
                 Layout.preferredHeight: mainWindow.width / 40
                 font.pixelSize: mainWindow.width / 62
                 onClicked: appController.surconfirmeRender()
+
+                contentItem: Label{
+                    anchors.fill: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: parent.text
+                    font.pixelSize: mainWindow.width / 62
+                    font.bold: true
+                    color: parent.enabled ? "#f5e6d0" : "#a09080"
+                }
+
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
                     radius: mainWindow.width / 18
@@ -357,10 +395,20 @@ Item{
 
             Button{
                 text: "设置"
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: parent.width * 0.68
                 Layout.preferredHeight: mainWindow.width / 40
-                font.pixelSize: mainWindow.width / 62
                 onClicked: settingId.open()
+
+                contentItem: Label{
+                    anchors.fill: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: parent.text
+                    font.pixelSize: mainWindow.width / 62
+                    font.bold: true
+                    color: parent.enabled ? "#f5e6d0" : "#a09080"
+                }
 
                 background: Rectangle{
                     color: parent.hovered ? "#875d3a" : "#4e3723"
@@ -369,6 +417,310 @@ Item{
                     border.width: 2
                     }
                 }
+            }
+
+
+
+
+
+
+
+
+
+            ColumnLayout{
+                // 棋局复现面板
+                visible: !appController.playorReplay
+                anchors.fill: parent
+                anchors.margins: 18
+                spacing: mainWindow.width / 70
+
+                Label{
+                    text: "棋局复现"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: mainWindow.width / 38
+                    font.bold: true
+                    color: "#3d2513"
+                }
+
+                Rectangle{
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: "#c9a87c"
+                }
+
+                Label{
+                    text: games.modeText
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: mainWindow.width / 52
+                    color: "#5a3d1a"
+                }
+
+                Item{ Layout.fillHeight: true }
+
+
+                Rectangle{
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: parent.width * 0.75
+                    Layout.preferredHeight: mainWindow.width / 22
+                    radius: mainWindow.width / 40
+                    color: "#e8d5b7"
+                    border.color: "#c9a87c"
+                    border.width: 1
+
+                    Label{
+                        anchors.centerIn: parent
+                        text: "第 " + appController.replayCurrentStep
+                              + " / " + appController.replayStepsCount + " 步"
+                        font.pixelSize: mainWindow.width / 54
+                        font.bold: true
+                        color: "#3d2513"
+                    }
+                }
+
+
+                Slider{
+                    id: stepSliderId
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth:  parent.width * 0.85
+
+                    from: 0
+                    to: appController.replayStepsCount
+                    value: appController.replayCurrentStep
+
+                    onMoved: {
+                        appController.moveTo(Math.round(stepSliderId.value))
+                    }
+                }
+
+
+                RowLayout{
+                    Layout.fillWidth: true
+                    anchors.margins: 10
+                    spacing: mainWindow.width / 120
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Button{
+                        id: timerButtonid
+                        property bool runTimer: false
+                        text: runTimer ? "⏸" : "▶"
+
+                        Layout.preferredWidth: mainWindow.width / 30
+                        Layout.preferredHeight: mainWindow.width / 30
+                        background: Rectangle{
+                            radius: mainWindow.width / 30
+                            color: "#e9d300"
+                            border.width: 2
+                        }
+                        contentItem: Label{
+                            text: parent.text
+                            font.pixelSize: mainWindow.width / 40
+                            bottomPadding: parent.runTimer ? 0 : mainWindow.width / 220
+                            color: "#ffffff"
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: parent.runTimer ? 0 : 3   // ▶ 视觉偏左，向右微调
+                        }
+
+                        onClicked: runTimer = !runTimer
+
+
+                        Timer{
+                            property real speed: 1000
+
+
+                            id: timerId
+                            interval: speed
+                            running: parent.runTimer
+                            repeat: true
+                            onTriggered: {
+                                if(stepSliderId.value == stepSliderId.to){
+
+                                    parent.runTimer = false
+                                    return
+                                }
+                                appController.moveNext()
+                            }
+                        }
+                    }
+
+                    Label{
+                        text: "播放速度"
+                        font.pixelSize: mainWindow.width / 66
+                        color: "#3d2513"
+                    }
+
+                    ComboBox{
+                        id: comboBoxId
+                        textRole: "showtime"
+                        Layout.preferredWidth: mainWindow.width / 10
+                        Layout.preferredHeight: mainWindow.width / 43
+
+                        model: ListModel{
+                            ListElement{ showtime: "1秒"; time: 1000 }
+                            ListElement{ showtime: "0.75秒"; time: 750 }
+                            ListElement{ showtime: "0.5秒"; time: 500 }
+                        }
+                        currentIndex: 0
+
+                        delegate: ItemDelegate{
+                            width: parent.width
+                            required property var model
+                            required property int index
+
+                            background: Rectangle{
+
+                                color: comboBoxId.currentIndex === index ? "#4e3723"
+                                     : highlighted ? "#875d3a"
+                                     : "#fdf5e6"
+                                border.color: "#8c6239"
+                                border.width: 1
+                            }
+
+                            contentItem: Label{
+                                text: model.showtime
+                                font.pixelSize: mainWindow.width / 66
+                                color: comboBoxId.currentIndex === index ? "#f5e6d0"
+                                     : highlighted ? "#f5e6d0"
+                                     : "#3d2513"
+                                verticalAlignment: Text.AlignVCenter
+                                leftPadding: 10
+                            }
+                        }
+
+                        contentItem: Label {
+                            text: comboBoxId.currentText
+                            font.pixelSize: mainWindow.width / 66
+                            color: "#3d2513"
+                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: 10
+                        }
+
+                        background: Rectangle {
+                            color: "#fdf5e6"
+                            border.color: "#8c6239"
+                            border.width: 1
+                        }
+
+                        onActivated: (index) => {
+                            timerId.speed = model.get(index).time
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                }
+
+
+
+
+                Item{ Layout.preferredHeight: mainWindow.width / 100 }
+
+
+                RowLayout{
+                    Layout.fillWidth: true
+                    spacing: mainWindow.width / 60
+
+                    Button{
+                        id: prevBtn
+                        text: "◀ 上一步"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: mainWindow.width / 30
+                        enabled: appController.replayCurrentStep > 0
+                        onClicked: {
+                            appController.moveBack()
+                        }
+                        contentItem: Label{
+                            anchors.fill: parent
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: parent.text
+                            font.pixelSize: mainWindow.width / 60
+                            font.bold: true
+                            color: parent.enabled ? "#f5e6d0" : "#a09080"
+                        }
+                        background: Rectangle{
+                            anchors.fill: parent
+                            radius: mainWindow.width / 22
+                            color: {
+                                if(!parent.enabled) return "#c8b89a"
+                                return parent.hovered ? "#875d3a" : "#4e3723"
+                            }
+                            border.color: "#2c1c0d"
+                            border.width: 2
+                        }
+                    }
+
+                    Button{
+                        id: nextBtn
+                        text: "下一步 ▶"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: mainWindow.width / 30
+                        enabled: appController.replayCurrentStep < appController.replayStepsCount
+                        onClicked: {
+                            appController.moveNext()
+                        }
+                        contentItem: Label{
+                            anchors.fill: parent
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: parent.text
+                            font.pixelSize: mainWindow.width / 60
+                            font.bold: true
+                            color: parent.enabled ? "#f5e6d0" : "#a09080"
+                        }
+                        background: Rectangle{
+                            anchors.fill: parent
+                            radius: mainWindow.width / 22
+                            color: {
+                                if(!parent.enabled) return "#c8b89a"
+                                return parent.hovered ? "#875d3a" : "#4e3723"
+                            }
+                            border.color: "#2c1c0d"
+                            border.width: 2
+                        }
+                    }
+                }
+
+                Item{ Layout.preferredHeight: mainWindow.width / 80 }
+
+
+                Button{
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: parent.width * 0.5
+                    Layout.preferredHeight: mainWindow.width / 34
+
+                    text: "返回"
+                    onClicked: {
+                        appController.showMainMenu()
+                        appController.showHisMenu()
+                        timerButtonid.runTimer = false
+                    }
+                    contentItem: Label{
+                        anchors.fill: parent
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: parent.text
+                        font.pixelSize: mainWindow.width / 58
+                        font.bold: true
+                        color: "#ffffff"
+                    }
+                    background: Rectangle{
+                        anchors.fill: parent
+                        radius: mainWindow.width / 24
+                        color: parent.hovered ? "#7c0000" : "#c0392b"
+                        border.color: "#5a0000"
+                        border.width: 2
+                    }
+                }
+
+                Item{ Layout.preferredHeight: mainWindow.width / 100 }
             }
         }
     }

@@ -5,6 +5,7 @@
 #include <QVariantMap>
 #include <QByteArray>
 #include <QPoint>
+#include <QDateTime>
 
 
 class Step;
@@ -44,11 +45,17 @@ public:
     Q_INVOKABLE void clickCell(int row, int col);// 点击处理
 
     void clearBoard();                          // 清空棋盘
+    void startReplayGame(QString endGameid, QString endGamename, QString mode, bool side);                          // 开始复现
+    void replayMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal = true);        // 复现前进一步
+    void replaybackMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal = true);    // 复现后退一步
+
     void startAiGame();                         // 开始人机对战
     void undoLastStep();                        // 悔棋
     void surrender();                           // 认输
 
     void loadEndGame(QJsonObject object);          // 加载残局
+    void sendHistroy();                         // 发送数据保存战绩
+
 
 
 signals:
@@ -68,6 +75,8 @@ signals:
     void openMusic();                // 打开音乐
     void closeMusic();               // 关闭音乐
 
+    void saveBattle(QVector<Step*> step, QDateTime time, int mode, QString endId, QString endName, QString redName, QString blackName, bool side, int result);
+
 
 private:
     enum PieceType{
@@ -75,6 +84,9 @@ private:
     };
     enum Mode{
         NoMode,AiMode,NetMode
+    };
+    enum Result{
+        Win, Lost, Disconnect
     };
     struct Piece{
         int row;
@@ -140,6 +152,10 @@ private:
     QString gameOverText_;
     bool gameBegin_ = false;    // 游戏开始
     bool aiThinking_ = false;   // AI思考标志
+
+    QString endGameId_;          // 残局ID
+    QDateTime time_;             // 对局开始时间
+    bool playorReplay_;          // 游戏或复现
 
 };
 

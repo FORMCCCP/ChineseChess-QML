@@ -12,10 +12,15 @@ AppController::AppController(QObject* parent)
     : QObject(parent)
 {
     game_ = new ChessGame();
+    histroy_ = new HistoryManager(nullptr, game_);
+
+
 
     page_ = MenuPage;
     emit endGamesChanged();
 }
+
+
 AppController::~AppController(){}
 
 ChessGame* AppController::game(){
@@ -45,6 +50,7 @@ QString AppController::dialogText() const{
 }
 
 QVariantList AppController::endGames(){
+    // 残局获取
     QVariantList list;
     for(int i = 1; ; i++){
         QFile file(QString(":/endGame/endGame%1.json").arg(i));
@@ -69,6 +75,20 @@ QVariantList AppController::endGames(){
     return list;
 }
 
+bool AppController::playorReplay() const{
+    return PlayorReplay_;
+}
+
+QVariantList AppController::historyBattles(){
+    return histroy_->historyBattles();
+}
+int AppController::replayStepsCount()const{
+    return histroy_->stepsCount();
+}
+int AppController::replayCurrentStep()const{
+    return histroy_->currentStep();
+}
+
 
 
 
@@ -86,13 +106,24 @@ void AppController::showNetMenu(){
     page_ = NetPage;
     emit pageChanged();
 }
+
+void AppController::showHisMenu(){
+    emit historyChanged();
+    page_ = HistoryPage;
+    emit pageChanged();
+}
+
 void AppController::startAiGame(){
     // 开始人机对战
+    setReplay(true);
     page_ = GamePage;
     emit pageChanged();
 
     game_->startAiGame();
 }
+
+
+
 void AppController::requestUndo(){
     // 悔棋
     if(!game_->localTurn()){
@@ -129,6 +160,9 @@ void AppController::closeDialog(){
 
 void AppController::loadEndGame(QString id){
     // 读取残局文件
+    if(id.isEmpty()){
+        return;
+    }
     QJsonObject rootObj;
     for(const QJsonValue obj : jsonArray_){
         if(obj.isObject()){
@@ -141,6 +175,47 @@ void AppController::loadEndGame(QString id){
     }
 
 }
+
+void AppController::replayBattle(int index, QString id){
+    setReplay(false);
+    histroy_->replayBattle(index);
+    loadEndGame(id);
+    page_ = GamePage;
+
+    emit pageChanged();
+    emit replayCurrentStepChanged();
+    emit replayStepsCountChanged();
+}
+
+void AppController::deleteBattle(QString timeData){
+    if(!histroy_->deleteBattle(timeData)){
+        qDebug()<<"删除战局失败";
+        return;
+    }
+    emit historyChanged();
+}
+
+void AppController::moveNext(){
+    histroy_->moveNext();
+    emit replayCurrentStepChanged();
+}
+void AppController::moveBack(){
+    histroy_->moveBack();
+    emit replayCurrentStepChanged();
+}
+
+void AppController::moveTo(int targetStep){
+    histroy_->moveTo(targetStep);
+    emit replayCurrentStepChanged();
+}
+
+
+
+void AppController::setReplay(bool replay){
+    PlayorReplay_ = replay;
+    emit playorReplayChanged();
+}
+
 
 void AppController::leaveGame(){
     // 离开游戏

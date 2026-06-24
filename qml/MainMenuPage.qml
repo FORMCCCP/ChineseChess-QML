@@ -61,27 +61,55 @@ Item {
             }
         }
 
-        Button{
+
+        RowLayout{
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredHeight: mainWindow.height / 14
-            Layout.preferredWidth: mainWindow.width / 5
-            text: "离开游戏"
-            onClicked: Qt.quit()
+            Button{
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredHeight: mainWindow.height / 14
+                Layout.preferredWidth: mainWindow.width / 7
+                text: "离开游戏"
+                onClicked: Qt.quit()
 
 
-            contentItem: Text{
-                text: parent.text
-                color: "red"
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                font.pixelSize: mainWindow.width / 45
+                contentItem: Text{
+                    text: parent.text
+                    color: "red"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pixelSize: mainWindow.width / 45
+                }
+
+                background: Rectangle{
+                    radius: 18
+                    color: parent.hovered ? "#5b3711" : "#cd8941"
+                    border.color: "#2d1802"
+                    border.width: 2
+                }
             }
 
-            background: Rectangle{
-                radius: 18
-                color: parent.hovered ? "#5b3711" : "#cd8941"
-                border.color: "#2d1802"
-                border.width: 2
+            Button{
+                // Layout.alignment: Qt.AlignHCenter
+                Layout.preferredHeight: mainWindow.height / 14
+                Layout.preferredWidth: mainWindow.width / 16
+                text: "战绩"
+                onClicked: appController.showHisMenu()
+
+
+                contentItem: Text{
+                    text: parent.text
+                    color: "white"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pixelSize: mainWindow.width / 45
+                }
+
+                background: Rectangle{
+                    radius: 18
+                    color: parent.hovered ? "#5b3711" : "#cd8941"
+                    border.color: "#2d1802"
+                    border.width: 2
+                }
             }
         }
     }

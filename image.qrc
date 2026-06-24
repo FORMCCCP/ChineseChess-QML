@@ -26,5 +26,6 @@
         <file>endGame/endGame3.json</file>
         <file>endGame/endGame4.json</file>
         <file>endGame/endGame5.json</file>
+        <file>build/Desktop_Qt_6_11_1-Debug/history/BattleHistory.json</file>
     </qresource>
 </RCC>

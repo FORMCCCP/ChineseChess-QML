@@ -22,6 +22,10 @@ ApplicationWindow {
         id: soundId
     }
 
+
+
+
+
     StackLayout{
         id: stackLayoutId
         anchors.fill: parent
@@ -43,6 +47,11 @@ ApplicationWindow {
         GamePage{
             // 游戏页面
             id: gamePage
+        }
+
+        HistoryPage{
+            // 战绩界面
+            id: historyPage
         }
 
     }

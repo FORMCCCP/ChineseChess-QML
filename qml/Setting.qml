@@ -9,8 +9,10 @@ Popup{
         radius: 20
         gradient: Gradient{
             GradientStop{ position: 0.0; color: "#ffb03e" }
-            GradientStop{ position: 1.0; color: "#804c00" }
+            GradientStop{ position: 1.0; color: "#a8630f" }
         }
+        border.width: 3
+        border.color: "#321f08"
     }
 
     enter: Transition {
@@ -37,6 +39,20 @@ Popup{
         anchors.margins: 12
         spacing: 24
 
+        Label{
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignHCenter
+            horizontalAlignment: Text.AlignHCenter
+            text: "设 置"
+            font.pixelSize: settingId.width / 7
+            font.weight: Font.Black
+            color: "#a35c26"
+
+            style: Text.Outline
+            styleColor: "black"
+
+
+        }
 
         Button{
             text: "返回游戏"

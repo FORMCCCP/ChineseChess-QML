@@ -25,6 +25,7 @@ qt_add_qml_module(appChinese_Chess_Game
                     qml/PieceAnimation.qml
                     qml/Sound.qml
                     qml/Setting.qml
+                    qml/HistoryPage.qml
     SOURCES appcontroller.h appcontroller.cpp
     SOURCES chessgame.h chessgame.cpp
     SOURCES enginemanger.h enginemanger.cpp
@@ -34,6 +35,7 @@ qt_add_qml_module(appChinese_Chess_Game
     SOURCES Step.h
     SOURCES enumTypes.h
     QML_FILES
+    SOURCES historymanager.h historymanager.cpp
 )
 target_compile_features(appChinese_Chess_Game PRIVATE cxx_std_23)
 target_link_libraries(appChinese_Chess_Game
