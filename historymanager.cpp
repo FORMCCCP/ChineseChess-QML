@@ -44,6 +44,8 @@ QVariantList HistoryManager::historyBattles(){
         map["side"] = jsonObj.value("side").toBool();
         map["endGameid"] = jsonObj.value("endGameid").toString();
         map["endGamename"] = jsonObj.value("endGamename").toString();
+        map["black"] = jsonObj.value("black").toString();
+        map["red"] = jsonObj.value("red").toString();
 
         list.append(map);
     }
@@ -141,6 +143,7 @@ void HistoryManager::saveBattle(int mode, bool side, int result){
     }else{
         rootObj["endGameid"] = QString();
     }
+
     if(!endgameName_.isEmpty()){
         rootObj["endGamename"] = endgameName_;
     }else{

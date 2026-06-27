@@ -12,8 +12,8 @@ Item {
 
     RowLayout{
         anchors.fill: parent
-        anchors.margins: 28
-        spacing: 24
+        anchors.margins: mainWindow.width / 80
+        spacing: mainWindow.width / 70
 
         Rectangle{
             //左边
@@ -34,7 +34,7 @@ Item {
                     Label{
                         text: "局域网房间"
                         font.bold: true
-                        font.pixelSize: 28
+                        font.pixelSize: mainWindow.width / 48
                         color: "#2f2115"
                     }
                 }
@@ -54,12 +54,13 @@ Item {
 
         Rectangle{
             //右边
-            Layout.preferredWidth: 360
+            Layout.preferredWidth: mainWindow.width / 3
             Layout.fillHeight: true
             radius: 16
             color: "#f0dfbd"
             border.width: 2
             border.color: "#8c6239"
+            clip: true
 
             ColumnLayout{
                 anchors.fill: parent
@@ -68,7 +69,7 @@ Item {
 
                 Label{
                     text: "网络对战"
-                    font.pixelSize: 28
+                    font.pixelSize: mainWindow.width / 50
                     font.bold: true
                     color: "#2f2115"
                 }
@@ -79,13 +80,15 @@ Item {
                     text: "127.0.0.1"
                     color: "#ffffff"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 25
+                    Layout.preferredHeight: mainWindow.width / 48
+                    leftPadding: 10
                     background: Rectangle{
-                        radius: 12
+                        radius: mainWindow.width / 80
                         color: "#313131"
                     }
                     placeholderText: "输入Ip地址"
                     placeholderTextColor: "#737373"
+                    font.pixelSize: mainWindow.width / 68
                 }
 
                 TextField{
@@ -93,31 +96,35 @@ Item {
                     id: portField
                     color: "#ffffff"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 25
+                    Layout.preferredHeight: mainWindow.width / 48
+                    leftPadding: 10
                     background: Rectangle{
-                        radius: 12
+                        radius: mainWindow.width / 48
                         color: "#313131"
                     }
                     placeholderText: "输入端口"
                     placeholderTextColor: "#737373"
+                    font.pixelSize: mainWindow.width / 68
                 }
 
                 Button{
                     text: "加入房间"
+                    font.pixelSize: mainWindow.width / 54
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 30
+                    Layout.preferredHeight: mainWindow.width / 42
+                    enabled: playerNameField.text.length > 0
 
 
                     background: Rectangle{
                         color: parent.hovered && parent.enabled ? "#875d3a" : "#4e3723"
-                        radius: 10
+                        radius: mainWindow.width / 54
                         border.color: "#2c1c0d"
                         border.width: 2
                     }
                 }
 
                 Item{
-                    height: 20
+                    height: mainWindow.width / 66
                 }
 
                 TextField{
@@ -126,40 +133,64 @@ Item {
                     text: "默认房间名"
                     color: "#ffffff"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 25
+                    Layout.preferredHeight: mainWindow.width / 48
+                    leftPadding: 10
                     background: Rectangle{
-                        radius: 12
+                        radius: mainWindow.width / 48
                         color: "#313131"
                     }
                     placeholderText: "输入房间名才能创建房间"
                     placeholderTextColor: "#737373"
+                    font.pixelSize: mainWindow.width / 68
                 }
 
                 Button{
                     text: "创建房间"
+                    font.pixelSize: mainWindow.width / 54
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 30
-                    enabled: roomNameField.text.length > 0
+                    Layout.preferredHeight: mainWindow.width / 42
+                    enabled: roomNameField.text.length > 0 && playerNameField.text.length > 0
 
 
                     background: Rectangle{
                         color: parent.hovered ? "#875d3a" : "#4e3723"
-                        radius: 10
+                        radius: mainWindow.width / 54
                         border.color: "#2c1c0d"
                         border.width: 2
                     }
                 }
+
+
+
+                TextField{
+                    // 房间名输入
+                    id: playerNameField
+                    color: "#ffffff"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: mainWindow.width / 48
+                    leftPadding: 10
+                    background: Rectangle{
+                        radius: mainWindow.width / 48
+                        color: "#313131"
+                    }
+                    placeholderText: "输入玩家名才能创建房间/加入房间"
+                    placeholderTextColor: "#737373"
+                    font.pixelSize: mainWindow.width / 68
+                }
+
+
                 Item{
                     Layout.fillHeight: true
                 }
                 Button{
                     text: "返回"
+                    font.pixelSize: mainWindow.width / 54
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 30
+                    Layout.preferredHeight: mainWindow.width / 42
                     onClicked: appController.showMainMenu()
                     background: Rectangle{
                         color: parent.hovered ? "#875d3a" : "#4e3723"
-                        radius: 10
+                        radius: mainWindow.width / 54
                         border.color: "#2c1c0d"
                         border.width: 2
                     }

@@ -21,7 +21,10 @@ AppController::AppController(QObject* parent)
 }
 
 
-AppController::~AppController(){}
+AppController::~AppController(){
+    game_->deleteLater();
+    histroy_->deleteLater();
+}
 
 ChessGame* AppController::game(){
     return game_;
@@ -57,6 +60,7 @@ QVariantList AppController::endGames(){
         if(!file.open(QIODevice::ReadOnly)){
             break;
         }
+
         QByteArray data = file.readAll();
         QJsonDocument jsonDoc = QJsonDocument::fromJson(data);
         QJsonObject rootObj = jsonDoc.object();

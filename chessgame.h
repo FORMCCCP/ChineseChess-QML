@@ -26,6 +26,7 @@ class ChessGame : public QObject
 
 public:
     explicit ChessGame(QObject *parent = nullptr);
+    ~ChessGame();
 
     QVariantList pieces() const;
     QString checkText() const;
@@ -86,7 +87,7 @@ private:
         NoMode,AiMode,NetMode
     };
     enum Result{
-        Win, Lost, Disconnect
+        Win, Lost, Disconnect //胜利，失败，中断
     };
     struct Piece{
         int row;
@@ -137,7 +138,7 @@ private:
 
     QVector<Piece> pieces_;         // 棋子
     QVector<Step*> steps_;          // 移动记录
-    QVariantMap lastMove_;
+    QVariantMap lastMove_;          // 移动轨迹
     QVector<QPoint> possibleMoves_; // 可能的点位
     QString endGameText_ = QString("新棋局");
     int selectedId_ = -1;       // 选中棋子ID
@@ -157,6 +158,8 @@ private:
     QDateTime time_;             // 对局开始时间
     bool playorReplay_;          // 游戏或复现
 
+    QString playerName_;        // 我方游戏名
+    QString oppoentPlayerName_; // 敌方游戏名
 };
 
 

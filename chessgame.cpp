@@ -1,5 +1,6 @@
 #include "chessgame.h"
 #include "Step.h"
+#include <QDir>
 #include <QDebug>
 #include <QJsonParseError>
 #include <QJsonDocument>
@@ -9,7 +10,12 @@
 ChessGame::ChessGame(QObject* parent)
     : QObject(parent)
 {
+    QDir dir;
+    dir.mkdir("history");
+}
 
+ChessGame::~ChessGame(){
+    sendHistroy();
 }
 
 QVariantList ChessGame::pieces() const{
@@ -91,8 +97,6 @@ bool ChessGame::localTurn() const{
 
 
 
-
-
 void ChessGame::clickCell(int row, int col){
     // 点击处理
 
@@ -141,6 +145,8 @@ void ChessGame::replayMove(int frow, int fcol, int trow, int tcol, int moveid, i
     pieces_[moveid].col = tcol;
 
     if(emitSignal) emit piecesChanged();
+    // emitSignal，用于标记多次移动，用于跳动进度条
+    emit pieceSound();
 }
 void ChessGame::replaybackMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal){
     if(killid != -1){
@@ -226,6 +232,8 @@ void ChessGame::resetState(){
     endGameText_ = QString("新棋局");
     endGameId_ = QString();
     time_ = QDateTime();
+    playerName_.clear();
+    oppoentPlayerName_.clear();
 }
 
 void ChessGame::loadPieces(bool rotateForRed){
@@ -679,6 +687,7 @@ bool ChessGame::updataGameOverState(){
                                 : QString("黑方无合法走法，红方获胜");
     }
     gameOver_ = true;
+    gameBegin_ = false;
     sendHistroy();
 
     emit gameOverChanged();
@@ -772,12 +781,29 @@ void ChessGame::loadEndGame(QJsonObject object){
 
 void ChessGame::sendHistroy(){
     // 发送关于历史战绩
+    if(!gameOver_ && gameBegin_){
+        if(mode_ == AiMode){
+            qDebug()<<"记录";
+            emit saveBattle(steps_, time_, 0, endGameId_, endGameText_, QString("玩家"), QString("AI"), side_, static_cast<int>(Disconnect));
+        }
+        return;
+    }
+
     if(mode_ == AiMode){
         qDebug()<<"记录";
         if(turn_ == side_){
             emit saveBattle(steps_, time_, 0, endGameId_, endGameText_, QString("玩家"), QString("AI"), side_, static_cast<int>(Lost));
         }else{
             emit saveBattle(steps_, time_, 0, endGameId_, endGameText_, QString("玩家"), QString("AI"), side_, static_cast<int>(Win));
+        }
+    }
+
+    if(mode_ == NetMode){
+        qDebug()<<"记录";
+        if(turn_ == side_){
+            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, oppoentPlayerName_, side_, static_cast<int>(Lost));
+        }else{
+            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, oppoentPlayerName_, side_, static_cast<int>(Win));
         }
     }
 }

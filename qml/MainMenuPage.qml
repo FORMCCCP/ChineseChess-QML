@@ -12,21 +12,22 @@ Item {
             GradientStop{ position: 1.0; color: "#bc8f5d" }
         }
     }
+    Image{
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -mainWindow.width / 10
+        width: mainWindow.width / 3
+        height: mainWindow.width / 3
+        source: "qrc:/images/titel.png"
+        fillMode: Image.PreserveAspectFit
+    }
+
 
     ColumnLayout{
         anchors.centerIn: parent
-        spacing: 20
+        spacing: mainWindow.width / 60
 
-        Label{
-            Layout.alignment: Qt.AlignHCenter
-            text: "中国象棋"
-            font{
-                pixelSize: mainWindow.width / 16
-                bold: true
-            }
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment:  Text.AlignVCenter
-            width: mainWindow.width / 4
+        Item{
+            Layout.preferredHeight: mainWindow.width / 16
         }
 
         Button{
@@ -67,7 +68,7 @@ Item {
             Button{
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredHeight: mainWindow.height / 14
-                Layout.preferredWidth: mainWindow.width / 7
+                Layout.preferredWidth: mainWindow.width * 0.136
                 text: "离开游戏"
                 onClicked: Qt.quit()
 
@@ -89,8 +90,7 @@ Item {
             }
 
             Button{
-                // Layout.alignment: Qt.AlignHCenter
-                Layout.preferredHeight: mainWindow.height / 14
+                Layout.preferredHeight: mainWindow.height / 16
                 Layout.preferredWidth: mainWindow.width / 16
                 text: "战绩"
                 onClicked: appController.showHisMenu()
@@ -105,7 +105,7 @@ Item {
                 }
 
                 background: Rectangle{
-                    radius: 18
+                    radius: mainWindow.width / 16
                     color: parent.hovered ? "#5b3711" : "#cd8941"
                     border.color: "#2d1802"
                     border.width: 2

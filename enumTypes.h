@@ -5,12 +5,12 @@ enum MessageType{
 };
 
 enum DialogTypes{
-    NoDialog,
-    ConfirmUndoDialog,
-    UndoRequestDialog,
-    InfoDialog,
-    SurrenderDialog,
-    DisConnectDialog,
+    NoDialog,           // 无消息框
+    ConfirmUndoDialog,  // 确认是否悔棋消息框
+    UndoRequestDialog,  // 悔棋需求消息框
+    InfoDialog,         // 提示消息框
+    SurrenderDialog,    // 投降消息框
+    DisConnectDialog,   // 断开连接消息框
 };
 
 

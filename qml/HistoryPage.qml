@@ -20,82 +20,131 @@ Item {
             font.pixelSize: mainWindow.width / 30
             color: "black"
         }
+        Item{
+            Layout.preferredHeight: mainWindow.width / 60
+        }
 
-        ListView{
-            id: hisListViewID
+        Rectangle{
+            Layout.preferredWidth: mainWindow.width / 3 * 2
             Layout.fillHeight: true
-            Layout.preferredWidth: mainWindow.width / 2
             Layout.alignment: Qt.AlignHCenter
-            clip: true
-            model: appController.historyBattles
+            radius: mainWindow.width / 60
+            color: "#f0dfbd"
+            border.width: mainWindow.width / 250
+            border.color: "#352100"
 
-            delegate: Rectangle{
+            ListView{
+                id: hisListViewID
+                anchors.fill: parent
+                anchors.margins: mainWindow.width / 140
+                Layout.fillHeight: true
+                Layout.preferredWidth: mainWindow.width / 2
+                Layout.alignment: Qt.AlignHCenter
+                clip: true
+                model: appController.historyBattles
 
-                width: hisListViewID.width
-                height: mainWindow.width / 18
-                color: "#fdf5e6"
-                radius: 8
-                border.color: "#8c6239"
-                border.width: 2
 
-                RowLayout{
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    spacing: 10
-                    ColumnLayout{
-                        RowLayout{
-                            Label{
-                                text: modelData.mode
-                                font.pixelSize: mainWindow.width / 55
-                                color: "#3d2513"
-                            }
-                            Label{
-                                visible: modelData.endGamename.length > 0
-                                text: modelData.endGamename
-                                font.pixelSize: mainWindow.width / 55
-                                color: "#5a3d1a"
-                            }
-                        }
-                        Label{
-                            text: modelData.data
-                            font.pixelSize: mainWindow.width / 72
-                            color: "black"
-                        }
-                    }
 
-                    Item{
-                        Layout.fillWidth: true
-                    }
-
-                    Label{
-                        text: modelData.result
-                        font.pixelSize: mainWindow.width / 55
-                        font.bold: true
-                        color: modelData.result === "胜利" ? "#1b5e20" : "#8b0000"
-                    }
-
-                    Label{
-                        id: closeLabelid
-                        text: "X"
-                        font.bold: true
-                        font.pixelSize: parent.width / 20
-                        color: "red"
-
-                        HoverHandler{
-                            cursorShape: Qt.PointingHandCursor
-                            onHoveredChanged: closeLabelid.color = hovered ? "#370000" : "red"
-                        }
-
-                        TapHandler{
-                            onTapped: appController.deleteBattle(modelData.data)
-                        }
+                function resultColor(result){
+                    if(result === "胜利"){
+                        return "#1b5e20"
+                    }else if(result === "失败"){
+                        return "#8b0000"
+                    }else{
+                        return "#0044fc"
                     }
                 }
 
-                TapHandler{
-                    onDoubleTapped: {
-                        appController.replayBattle(index, modelData.endGameid)
+                delegate: Rectangle{
+
+                    width: hisListViewID.width
+                    height: mainWindow.width / 18
+                    color: "#fdf5e6"
+                    radius: mainWindow.width / 80
+                    border.color: "#8c6239"
+                    border.width: 2
+
+                    RowLayout{
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 10
+                        ColumnLayout{
+
+                            RowLayout{
+                                Label{
+                                    text: modelData.mode + ":"
+                                    font.pixelSize: mainWindow.width / 55
+                                    color: "#3d2513"
+                                }
+                                Label{
+                                    visible: modelData.endGamename.length > 0
+                                    text: modelData.endGamename
+                                    font.pixelSize: mainWindow.width / 55
+                                    color: "#5a3d1a"
+                                }
+                                Item{
+                                    Layout.preferredWidth: mainWindow.width / 88
+                                }
+
+                                Label{
+                                    text: modelData.red
+                                    font.pixelSize: mainWindow.width / 55
+                                    color: "#e70000"
+                                }
+                                Label{
+                                    text: "vs"
+                                    font.pixelSize: mainWindow.width / 60
+                                    color: "#3d2513"
+                                }
+                                Label{
+                                    text: modelData.black
+                                    font.pixelSize: mainWindow.width / 55
+                                    color: "#000000"
+                                }
+                            }
+                            Label{
+                                text: modelData.data
+                                font.pixelSize: mainWindow.width / 72
+                                color: "black"
+                            }
+                        }
+
+                        Item{
+                            Layout.fillWidth: true
+                        }
+
+                        Label{
+                            text: modelData.result
+                            font.pixelSize: mainWindow.width / 55
+                            font.bold: true
+                            color: hisListViewID.resultColor(modelData.result)
+                        }
+
+
+
+                        Label{
+                            id: closeLabelid
+                            text: "X"
+                            font.bold: true
+                            font.pixelSize: parent.width / 20
+                            color: "red"
+
+                            HoverHandler{
+                                cursorShape: Qt.PointingHandCursor
+                                onHoveredChanged: closeLabelid.color = hovered ? "#370000" : "red"
+                            }
+
+                            TapHandler{
+                                onTapped: appController.deleteBattle(modelData.data)
+                            }
+                        }
+                    }
+
+                    TapHandler{
+                        onDoubleTapped: {
+                            appController.replayBattle(index, modelData.endGameid)
+                        }
                     }
                 }
             }
