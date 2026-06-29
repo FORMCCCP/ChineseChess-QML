@@ -490,8 +490,38 @@ Item{
                     to: appController.replayStepsCount
                     value: appController.replayCurrentStep
 
+                    background: Rectangle{
+                        id: backSlider
+                        y: (stepSliderId.height + height) / 2
+
+                        width: stepSliderId.availableWidth
+                        height: mainWindow.width / 170
+                        radius: mainWindow.width / 200
+                        color: "#ffb572"
+
+                        Rectangle{
+                            width: stepSliderId.visualPosition * parent.width
+                            height: parent.height
+                            color: "#502600"
+                            radius: mainWindow.width / 200
+                        }
+                    }
+
+                    handle: Rectangle{
+                        x: stepSliderId.visualPosition * (stepSliderId.width)
+                        y: stepSliderId.height / 2
+
+                        implicitHeight: mainWindow.width / 80
+                        implicitWidth: mainWindow.width / 80
+                        width: implicitWidth
+                        height: implicitHeight
+                        radius: mainWindow.width / 210
+                        color: "#5f594f"
+                    }
+
                     onMoved: {
                         appController.moveTo(Math.round(stepSliderId.value))
+
                     }
                 }
 
@@ -560,13 +590,14 @@ Item{
                         textRole: "showtime"
                         Layout.preferredWidth: mainWindow.width / 10
                         Layout.preferredHeight: mainWindow.width / 43
-
+                        currentIndex: 0
                         model: ListModel{
                             ListElement{ showtime: "1秒"; time: 1000 }
                             ListElement{ showtime: "0.75秒"; time: 750 }
                             ListElement{ showtime: "0.5秒"; time: 500 }
                         }
-                        currentIndex: 0
+
+
 
                         delegate: ItemDelegate{
                             width: parent.width

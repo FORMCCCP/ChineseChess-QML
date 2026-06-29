@@ -15,7 +15,6 @@ ChessGame::ChessGame(QObject* parent)
 }
 
 ChessGame::~ChessGame(){
-    sendHistroy();
 }
 
 QVariantList ChessGame::pieces() const{
@@ -144,9 +143,10 @@ void ChessGame::replayMove(int frow, int fcol, int trow, int tcol, int moveid, i
     pieces_[moveid].row = trow;
     pieces_[moveid].col = tcol;
 
-    if(emitSignal) emit piecesChanged();
-    // emitSignal，用于标记多次移动，用于跳动进度条
-    emit pieceSound();
+    if(emitSignal) {
+        // emitSignal，用于标记是否多次移动，用于跳动进度条
+        emit piecesChanged();
+    }
 }
 void ChessGame::replaybackMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal){
     if(killid != -1){

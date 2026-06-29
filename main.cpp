@@ -9,7 +9,6 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
 
-
     engine.loadFromModule("Chinese_Chess_Game", "Main");
 
     return QGuiApplication::exec();

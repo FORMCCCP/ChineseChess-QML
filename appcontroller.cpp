@@ -22,6 +22,7 @@ AppController::AppController(QObject* parent)
 
 
 AppController::~AppController(){
+    if(PlayorReplay_) game_->sendHistroy();
     game_->deleteLater();
     histroy_->deleteLater();
 }

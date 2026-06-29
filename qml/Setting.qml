@@ -37,7 +37,7 @@ Popup{
     ColumnLayout{
         anchors.centerIn: parent
         anchors.margins: 12
-        spacing: 24
+        spacing: settingId.width / 22
 
         Label{
             Layout.fillWidth: true
@@ -50,15 +50,13 @@ Popup{
 
             style: Text.Outline
             styleColor: "black"
-
-
         }
 
         Button{
             text: "返回游戏"
             font.pixelSize: settingId.width / 18
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredHeight: settingId.height / 9
+            Layout.preferredHeight: settingId.height / 8
             Layout.preferredWidth: settingId.width / 6 * 5
             onClicked: close()
             background: Rectangle{
@@ -67,28 +65,6 @@ Popup{
                 border.color: "#2c1c0d"
                 border.width: 2
             }
-        }
-
-        Button{
-            text: "返回菜单"
-            font.pixelSize: settingId.width / 18
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredHeight: settingId.height / 9
-            Layout.preferredWidth: settingId.width / 6 * 5
-            onClicked: {
-                close()
-                appController.showMainMenu()
-            }
-            background: Rectangle{
-                color: parent.hovered ? "#875d3a" : "#4e3723"
-                radius: settingId.width / 10
-                border.color: "#2c1c0d"
-                border.width: 2
-            }
-        }
-
-        Item{
-            Layout.preferredHeight: settingId.height / 10
         }
 
         RowLayout{

@@ -62,7 +62,7 @@ ApplicationWindow {
         modal: true
         closePolicy: Popup.NoAutoClose
         width: mainWindow.width / 4
-        height: width / 3 * 4
+        height: mainWindow.width * 0.2
     }
 
     DialogHint{

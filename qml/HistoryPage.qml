@@ -147,6 +147,10 @@ Item {
                         }
                     }
                 }
+
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
             }
         }
 

@@ -54,7 +54,7 @@ public:
     void undoLastStep();                        // 悔棋
     void surrender();                           // 认输
 
-    void loadEndGame(QJsonObject object);          // 加载残局
+    void loadEndGame(QJsonObject object);       // 加载残局
     void sendHistroy();                         // 发送数据保存战绩
 
 
