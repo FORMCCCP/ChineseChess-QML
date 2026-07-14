@@ -18,5 +18,14 @@
         <file>images/redPAO.png</file>
         <file>images/redSHI.png</file>
         <file>images/redXIANG.png</file>
+        <file>images/titel.png</file>
+        <file>sound/pieceMoveSound.wav</file>
+        <file>sound/checkSound.wav</file>
+        <file>sound/Lanlinwang.mp3</file>
+        <file>endGame/endGame1.json</file>
+        <file>endGame/endGame2.json</file>
+        <file>endGame/endGame3.json</file>
+        <file>endGame/endGame4.json</file>
+        <file>endGame/endGame5.json</file>
     </qresource>
 </RCC>

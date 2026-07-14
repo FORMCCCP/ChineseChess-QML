@@ -10,16 +10,27 @@ ApplicationWindow {
     visible: true
     title: qsTr("中国象棋")
 
+
     AppController{
         //AppController引入的实例
         id: appController
-
     }
+
     property var games: appController.game()
 
+    Sound{
+        id: soundId
+    }
+
+
+
+
+
     StackLayout{
+        id: stackLayoutId
         anchors.fill: parent
         currentIndex: appController.pageIndex
+
 
 
         MainMenuPage{
@@ -38,6 +49,20 @@ ApplicationWindow {
             id: gamePage
         }
 
+        HistoryPage{
+            // 战绩界面
+            id: historyPage
+        }
+
+    }
+
+    Setting{
+        id: settingId
+        anchors.centerIn: parent
+        modal: true
+        closePolicy: Popup.NoAutoClose
+        width: mainWindow.width / 4
+        height: mainWindow.width * 0.2
     }
 
     DialogHint{
