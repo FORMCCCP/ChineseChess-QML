@@ -44,8 +44,8 @@ Popup {
         }
 
         Label{
-            visible: appController.tinyHint.length > 0
-            text: appController.tinyHint
+            visible: appController.tinyHintText.length > 0
+            text: appController.tinyHintText
             font.pixelSize: mainWindow.width / 54
             color: "#3d2513"
         }

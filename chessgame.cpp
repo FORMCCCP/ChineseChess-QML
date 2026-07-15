@@ -12,6 +12,8 @@ ChessGame::ChessGame(QObject* parent)
 {
     QDir dir;
     dir.mkdir("history");
+    dir.mkdir("engine");
+
 }
 
 ChessGame::~ChessGame(){
@@ -241,7 +243,19 @@ void ChessGame::PlayerRemoteMove(int fromRow, int fromCol, int toRow, int toCol)
     const int killId = getPieceId(toRow, toCol);
     selectedId_ = moveId;
     if(moveId == -1)return;
-    if(!isMoveLegal(killId, toRow, toCol))return;
+    if(!isMoveLegal(killId, toRow, toCol)) return;
+    move(toRow, toCol, killId);
+    selectedId_ = -1;
+}
+
+void ChessGame::AiEngineMove(int fromRow, int fromCol, int toRow, int toCol){
+    if(gameOver_ || mode_ != AiMode) return;
+
+    const int moveId = getPieceId(fromRow, fromCol);
+    const int killId = getPieceId(toRow, toCol);
+    selectedId_ = moveId;
+    if(moveId == -1) return;
+    if(!isMoveLegal(killId, toRow, toCol)) return;
     move(toRow, toCol, killId);
     selectedId_ = -1;
 }
@@ -681,6 +695,10 @@ void ChessGame::move(int row, int col, int killid){
     updateCheckState();
     if(!updataGameOverState() && mode_ == AiMode){
         aiThinking_ = !aiThinking_;
+        if(turn_ != true){
+            qDebug()<<"发送FEN";
+            emit aiMoveRequested(generateFEN());
+        }
         emit aiThinkingChanged();
     }
 
@@ -884,4 +902,48 @@ void ChessGame::sendHistroy(){
             emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, opponentPlayerName_, side_, static_cast<int>(Win));
         }
     }
+}
+
+QString ChessGame::generateFEN(){
+    // 引擎读取当前棋局的字符串
+    QString fen;
+    for (int row = 0; row < 10; ++row) {
+        int empty = 0;
+        for (int col = 0; col < 9; ++col) {
+            int id = getPieceId(row, col);
+            if (id == -1) {
+                ++empty;
+                continue;
+            }
+
+            if (empty > 0) {
+                fen += QString::number(empty);
+                empty = 0;
+            }
+
+            char ch = ' ';
+            switch (pieces_[id].type) {
+            case KING: ch = 'k'; break;
+            case SHI: ch = 'a'; break;
+            case XIANG: ch = 'b'; break;
+            case MA: ch = 'n'; break;
+            case CHE: ch = 'r'; break;
+            case PAO: ch = 'c'; break;
+            case BING: ch = 'p'; break;
+            }
+
+            if (pieces_[id].red) {
+                ch = static_cast<char>(ch - 'a' + 'A');
+            }
+            fen += QChar(ch);
+        }
+        if (empty > 0) {
+            fen += QString::number(empty);
+        }
+        if (row < 9) {
+            fen += '/';
+        }
+    }
+    fen += turn_ ? QStringLiteral(" w - - 0 1") : QStringLiteral(" b - - 0 1");
+    return fen;
 }

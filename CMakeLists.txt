@@ -46,11 +46,20 @@ target_link_libraries(appChinese_Chess_Game
             Qt6::Multimedia
 )
 
+# 把引擎复制到输出目录中
+add_custom_command(TARGET appChinese_Chess_Game POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/engine"
+    "$<TARGET_FILE_DIR:appChinese_Chess_Game>/engine"
+)
+
 set(CMAKE_INSTALL_PREFIX "/opt/${PROJECT_NAME}" CACHE PATH "Install path prefix" FORCE)
+
 install(TARGETS appChinese_Chess_Game
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
 set_target_properties(appChinese_Chess_Game PROPERTIES
     AUTORCC TRUE
 )

@@ -16,6 +16,7 @@ AppController::AppController(QObject* parent)
     net_ = new NetTcp(nullptr, this);
     histroy_ = new HistoryManager(nullptr, game_);
     roomDiscovery_ = new RoomDiscovery();
+    engine_ = new EngineManger();
 
 
 
@@ -33,6 +34,16 @@ AppController::AppController(QObject* parent)
         emit undoTimerCountChanged();
     });
 
+    connect(game_, &ChessGame::aiMoveRequested, this, [this](const QString& fen){
+        // ChessGame和Engine连接，玩家走完棋后，判断当前模式。为人机模式就发送fen,AI进行思考
+        engine_->requestBestMove(fen);
+    });
+
+    connect(engine_, &EngineManger::bestMove, this, [this](int fromRow, int fromCol, int toRow, int toCol){
+        // Ai思考完后，把起始点位和移动点位发给ChessGame进行棋子移动
+        game_->AiEngineMove(fromRow, fromCol, toRow, toCol);
+    });
+
     connect(game_, &ChessGame::sendMove, this, [this](int fromRow, int fromCol, int toRow, int toCol){
         // 网络对战，一方走完棋后，把走棋的点位通过NetTcp打包发送给对方
         QByteArray packet;
@@ -48,8 +59,10 @@ AppController::AppController(QObject* parent)
 
 AppController::~AppController(){
     if(PlayorReplay_) game_->sendHistroy();
+    engine_->stop();
     game_->deleteLater();
     histroy_->deleteLater();
+    engine_->deleteLater();
 }
 
 ChessGame* AppController::game(){

@@ -36,7 +36,7 @@ bool EngineManger::start()
         sendCommand("isready");
         return true;
     }
-    QString enginePath_Windows = engineDir + "pikafish-Windows.exe";
+    QString enginePath_Windows = engineDir + "/pikafish-Windows.exe";
     process_->start(enginePath_Windows);
 
     if (process_->waitForStarted(2000)) {
@@ -64,8 +64,9 @@ void EngineManger::stop(){
 bool EngineManger::requestBestMove(const QString &fen){
     // 读取fen图
     if(!start()) return false;
+    qDebug()<< "引擎启动成功  " + fen;
     sendCommand("position fen " + fen);
-    sendCommand("go movetime 2000\n");
+    sendCommand("go movetime 2000");
     return true;
 }
 
@@ -87,6 +88,7 @@ void EngineManger::readOutPut(){
         const int fRow = 9 - move[1].digitValue();
         const int tCol = move[2].toLatin1() - 'a';
         const int tRow = 9 - move[3].digitValue();
+        qDebug()<<fCol<<fRow<<tCol<<tRow;
         emit bestMove(fRow, fCol, tRow, tCol);
     }
 }

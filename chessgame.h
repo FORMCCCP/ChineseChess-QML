@@ -60,6 +60,7 @@ public:
     void startAiGame();                         // 开始人机对战
     void startNetworkGame(bool sideIsRed);  // 开始网络对战
     void PlayerRemoteMove(int fromRow, int fromCol, int toRow, int toCol);
+    void AiEngineMove(int fromRow, int fromCol, int toRow, int toCol);
     void undoLastStep();                        // 悔棋
     void opponentSurrender();
     void surrender();                           // 认输
@@ -89,6 +90,7 @@ signals:
     void saveBattle(QVector<Step*> step, QDateTime time, int mode, QString endId, QString endName, QString redName, QString blackName, bool side, int result);
 
     void sendMove(int fromRow, int fromCol, int row, int col);
+    void aiMoveRequested(const QString& fen);
 
 private:
     enum PieceType{
@@ -141,6 +143,7 @@ private:
     bool hasAnyLegalMove(bool side);    // 还有没有合法走法
     bool updataGameOverState();         // 检查游戏是否结束
     void findAllPossiblePos();
+    QString generateFEN();
 
     // 保存移动
     void saveStep(int fromRow, int fromCol, int toRow, int toCol, int selectId, int killId);
