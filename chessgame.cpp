@@ -1,6 +1,7 @@
 #include "chessgame.h"
 #include "Step.h"
 #include <QDir>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QJsonParseError>
 #include <QJsonDocument>
@@ -10,10 +11,11 @@
 ChessGame::ChessGame(QObject* parent)
     : QObject(parent)
 {
-    QDir dir;
+    // 确保在应用程序目录下创建 history 和 engine 目录（而非当前工作目录）
+    const QString appDir = QCoreApplication::applicationDirPath();
+    QDir dir(appDir);
     dir.mkdir("history");
     dir.mkdir("engine");
-
 }
 
 ChessGame::~ChessGame(){

@@ -57,7 +57,41 @@ set(CMAKE_INSTALL_PREFIX "/opt/${PROJECT_NAME}" CACHE PATH "Install path prefix"
 
 install(TARGETS appChinese_Chess_Game
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    RUNTIME DESTINATION .
+)
+
+# 安装引擎文件
+install(DIRECTORY "${CMAKE_SOURCE_DIR}/engine/"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/engine"
+    USE_SOURCE_PERMISSIONS
+)
+
+# 安装桌面文件 (应用菜单入口)
+install(FILES "${CMAKE_SOURCE_DIR}/deploy/Chinese-Chess-Game.desktop"
+    DESTINATION "/usr/share/applications"
+)
+
+# 安装图标到标准路径
+install(FILES "${CMAKE_SOURCE_DIR}/images/icon.png"
+    DESTINATION "/usr/share/icons/hicolor/256x256/apps"
+    RENAME "Chinese-Chess-Game.png"
+)
+# 同时安装小尺寸图标
+install(FILES "${CMAKE_SOURCE_DIR}/images/icon.png"
+    DESTINATION "/usr/share/icons/hicolor/128x128/apps"
+    RENAME "Chinese-Chess-Game.png"
+)
+install(FILES "${CMAKE_SOURCE_DIR}/images/icon.png"
+    DESTINATION "/usr/share/icons/hicolor/64x64/apps"
+    RENAME "Chinese-Chess-Game.png"
+)
+install(FILES "${CMAKE_SOURCE_DIR}/images/icon.png"
+    DESTINATION "/usr/share/icons/hicolor/48x48/apps"
+    RENAME "Chinese-Chess-Game.png"
+)
+install(FILES "${CMAKE_SOURCE_DIR}/images/icon.png"
+    DESTINATION "/usr/share/icons/hicolor/32x32/apps"
+    RENAME "Chinese-Chess-Game.png"
 )
 
 set_target_properties(appChinese_Chess_Game PROPERTIES

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Chinese Chess Game
+Name[zh_CN]=中国象棋
+Comment=A Chinese Chess game with AI and network multiplayer
+Comment[zh_CN]=支持人机对弈和联网对战的中国象棋游戏
+Exec=/opt/Chinese_Chess_Game/appChinese_Chess_Game
+Icon=Chinese-Chess-Game
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=chess;chinese;board;game;象棋;

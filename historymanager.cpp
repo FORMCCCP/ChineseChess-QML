@@ -8,6 +8,7 @@
 #include <QList>
 #include <QTextStream>
 #include <QCoreApplication>
+#include <QDir>
 
 HistoryManager::HistoryManager(QObject* parent, ChessGame* games)
     : QObject(parent)
@@ -54,6 +55,8 @@ QVariantList HistoryManager::historyBattles(){
 
 
 void HistoryManager::updateHistorys(){
+    // 确保 history 目录存在
+    QDir().mkpath(QCoreApplication::applicationDirPath() + "/history");
 
     QString filePath = QCoreApplication::applicationDirPath() + "/history/BattleHistory.json";
     QFile file(filePath);
@@ -102,6 +105,8 @@ void HistoryManager::updateHistorys(){
 
 void HistoryManager::saveBattle(int mode, bool side, int result){
     // 保存对战
+    // 确保 history 目录存在
+    QDir().mkpath(QCoreApplication::applicationDirPath() + "/history");
 
     /*  历史战绩保存格式
      *
@@ -302,6 +307,7 @@ void HistoryManager::moveTo(int targetStep){
 
 bool HistoryManager::deleteBattle(QString timeData){
     // 删除历史战绩条目
+    QDir().mkpath(QCoreApplication::applicationDirPath() + "/history");
     QString filePath = QCoreApplication::applicationDirPath() + "/history/BattleHistory.json";
     QFile file(filePath);
     if(!file.open(QIODevice::ReadOnly)){

@@ -10,16 +10,20 @@ Item {
     property real musicVolunme: 0.8
 
 
-    SoundEffect{
+    MediaPlayer{
         id: pieceMoveSoundId
         source: "qrc:/sound/pieceMoveSound.wav"
-        volume: soundVolunme
+        audioOutput: AudioOutput {
+            volume: soundVolunme
+        }
     }
 
-    SoundEffect{
+    MediaPlayer{
         id: checkSoundId
         source: "qrc:/sound/checkSound.wav"
-        volume: soundVolunme
+        audioOutput: AudioOutput {
+            volume: soundVolunme
+        }
     }
 
     MediaPlayer{

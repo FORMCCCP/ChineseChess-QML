@@ -228,8 +228,8 @@ Item{
                 target: games
                 function onPiecesChanged() {pieceContainer.updatePieces()}
                 function onPossibleMovesChanged() {canvasPosId.requestPaint()}
-                function onPieceSound() { soundId.pieceMoveSound.play()}
-                function onCheckSound() {soundId.checkSound.play()}
+                function onPieceSound() { console.log("pieceSound triggered, status:", soundId.pieceMoveSound.status, "playing:", soundId.pieceMoveSound.playing); soundId.pieceMoveSound.play()}
+                function onCheckSound() { console.log("checkSound triggered, status:", soundId.checkSound.status, "playing:", soundId.checkSound.playing); soundId.checkSound.play()}
                 function onOpenMusic() {soundId.backMusic.play()}
                 function onCloseMusic() {soundId.backMusic.stop()}
             }
