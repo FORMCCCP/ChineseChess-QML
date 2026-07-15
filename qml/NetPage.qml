@@ -5,6 +5,8 @@ import QtQuick.Layouts
 Item {
     id: netPage
 
+    property int selectedRoomIndex: -1
+
     Rectangle {
         anchors.fill: parent
         color: "#d3b184"
@@ -47,8 +49,72 @@ Item {
                     color: "#f8edd4"
                     border.width: 2
                     border.color: "#b38a5d"
-                }
 
+                    ListView{
+                        id: roomListView
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        clip: true
+                        spacing: 8
+                        model: appController.roomListModel
+
+                        delegate: Rectangle{
+                            required property int index
+                            required property string roomName
+                            required property string ip
+                            required property int port
+                            required property string pointText
+
+                            width: roomListView.width
+                            height: 70
+                            radius: 10
+                            color: netPage.selectedRoomIndex === index ?"#d7b27f" : "#ecd7b0"
+                            border.width: 2
+                            border.color: "#b38a5d"
+
+                            Column{
+                                anchors.fill: parent
+                                anchors.margins: 12
+                                spacing: 6
+                                Label{
+                                    text: roomName
+                                    font.pixelSize: 20
+                                    font.bold: true
+                                    color: "#2f2115"
+                                    elide: Text.ElideRight
+                                    width: parent.width
+                                }
+                                Label {
+                                    text: pointText
+                                    font.pixelSize: 16
+                                    color: "#6c4c2a"
+                                }
+                            }
+
+                            TapHandler{
+                                onTapped: {
+                                    netPage.selectedRoomIndex = index
+                                }
+                                onDoubleTapped: {
+                                    netPage.selectedRoomIndex = index
+                                    if(playerNameField.text.length > 0){
+                                        appController.joinDiscoveredRoom(index, playerNameField.text)
+                                    }
+                                }
+                            }
+                        }
+
+
+                        Label {
+                            anchors.centerIn: parent
+                            visible: roomListView.count === 0
+                            text: "还没有搜索到房间\n请确认对方已创建房间并且在同一局域网"
+                            horizontalAlignment: Text.AlignHCenter
+                            color: "#6c4c2a"
+                            font.pixelSize: 18
+                        }
+                    }
+                }
             }
         }
 

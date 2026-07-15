@@ -87,6 +87,9 @@ QString ChessGame::gameOverText() const{
     return gameOverText_;
 }
 
+QString ChessGame::opponentPlayerName() const{
+    return opponentPlayerName_;
+}
 
 
 bool ChessGame::localTurn() const{
@@ -100,6 +103,7 @@ void ChessGame::setPlayerName(QString name){
 void ChessGame::setOpponentPlayerName(QString name){
     // 设置敌方名字
     opponentPlayerName_ = name;
+    emit sideInit();
 }
 
 QString ChessGame::returnPlayerName(){

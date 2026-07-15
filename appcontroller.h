@@ -35,11 +35,15 @@ class AppController : public QObject
 
     Q_PROPERTY(int undoTimerCount READ undoTimerCount NOTIFY undoTimerCountChanged)
 
+    Q_PROPERTY(QObject* roomListModel READ roomListModel CONSTANT)
+
 public:
     explicit AppController(QObject* parent = nullptr);
     ~AppController();
 
     Q_INVOKABLE ChessGame* game();      // ChessGame对象
+    RoomDiscovery* roomDiscovery();
+    QObject* roomListModel() const;
 
     int pageIndex() const;          // 页码
     QString connectionText() const;
@@ -63,6 +67,7 @@ public:
     Q_INVOKABLE void startAiGame();     // 开始人机对战
     Q_INVOKABLE void hostNetworkGame(const QString roomName, QString hosterName);   // 建房(服务端)
     Q_INVOKABLE void joinNetworkGame(QString ip, int port, QString serName);    // 进入房间(客户端)
+    Q_INVOKABLE void joinDiscoveredRoom(int index, QString serName);             // 通过局域网进入房间
 
     Q_INVOKABLE void requestUndo();     // 悔棋请求
     Q_INVOKABLE void surconfirmeRender();// 确认投降

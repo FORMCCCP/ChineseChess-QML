@@ -207,7 +207,7 @@ Item{
 
 
             TapHandler{
-                enabled: appController.playorReplay
+                enabled: appController.playorReplay && appController.connectionText.length === 0
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: {
                     let xAndy = locateCell(eventPoint.position.x, eventPoint.position.y)
@@ -260,7 +260,7 @@ Item{
 
 
             ColumnLayout{
-                visible: appController.playorReplay
+                visible: appController.playorReplay && appController.connectionText.length === 0
                 anchors.fill: parent
                 anchors.margins: 18
                 spacing: mainWindow.width / 80
@@ -315,6 +315,14 @@ Item{
                 text: "回合: " + games.turnCount
                 font.pixelSize: mainWindow.width/ 50
                 color: "#3d2513"
+            }
+
+            Label{
+                visible: games.opponentPlayerName.length > 0
+                text: "敌方玩家:" + games.opponentPlayerName
+                color: "#482d0e"
+                font.pixelSize: mainWindow.width/ 50
+                font.bold: true
             }
 
             Rectangle{
@@ -781,10 +789,6 @@ Item{
         enabled: visible
         color: "#f8edd4"
 
-        MouseArea{
-            anchors.fill: parent
-        }
-
         Column{
             anchors.centerIn: parent
             spacing: 18
@@ -847,9 +851,8 @@ Item{
                 width: overGameId.width
             }
         }
-        MouseArea{
-            anchors.fill: parent
-            onClicked: appController.showMainMenu()
+        TapHandler{
+            onTapped: appController.showMainMenu()
         }
     }
 }

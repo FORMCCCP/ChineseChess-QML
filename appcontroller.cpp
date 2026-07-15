@@ -15,6 +15,7 @@ AppController::AppController(QObject* parent)
     game_ = new ChessGame();
     net_ = new NetTcp(nullptr, this);
     histroy_ = new HistoryManager(nullptr, game_);
+    roomDiscovery_ = new RoomDiscovery();
 
 
 
@@ -53,6 +54,14 @@ AppController::~AppController(){
 
 ChessGame* AppController::game(){
     return game_;
+}
+
+QObject* AppController::roomListModel() const{
+    return roomDiscovery_->roomListModel();
+}
+
+RoomDiscovery* AppController::roomDiscovery(){
+    return roomDiscovery_;
 }
 
 int AppController::pageIndex() const{
@@ -140,12 +149,15 @@ void AppController::showMainMenu(){
     }
     net_->resetNetwork();
 
+    roomDiscovery_->stopBrowsing();
+    roomDiscovery_->stopHosting();
     page_ = MenuPage;
     leaveGame();
     emit pageChanged();
 }
 void AppController::showNetMenu(){
     page_ = NetPage;
+    roomDiscovery_->startBrowsing();
     emit pageChanged();
 }
 
@@ -160,7 +172,7 @@ void AppController::startAiGame(){
     setReplay(true);
     page_ = GamePage;
     emit pageChanged();
-
+    roomDiscovery_->stopBrowsing();
     game_->startAiGame();
 }
 
@@ -194,10 +206,14 @@ void AppController::enterNet(){
     setReplay(true);
     page_ = GamePage;
     emit pageChanged();
+    roomDiscovery_->stopBrowsing();
     setConnectionText(QString());
 }
 
-
+void AppController::joinDiscoveredRoom(int index, QString serName){
+    // 局域网直连
+    joinNetworkGame(roomDiscovery_->roomIpAt(index), roomDiscovery_->roomPortAt(index), serName);
+}
 
 void AppController::requestUndo(){
     // 悔棋

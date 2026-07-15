@@ -18,6 +18,7 @@ class ChessGame : public QObject
     Q_PROPERTY(QVariantMap lastMove READ lastMove NOTIFY lastMoveChanged)
     Q_PROPERTY(QString modeText READ modeText NOTIFY modeChanged)
     Q_PROPERTY(bool side READ side NOTIFY sideInit)
+    Q_PROPERTY(QString opponentPlayerName READ opponentPlayerName NOTIFY sideInit)
     Q_PROPERTY(bool turn READ turn NOTIFY turnChanged)
     Q_PROPERTY(int turnCount READ turnCount NOTIFY turnChanged)
     Q_PROPERTY(bool aiThinking READ aiThinking NOTIFY aiThinkingChanged)
@@ -39,6 +40,7 @@ public:
     bool aiThinking() const;
     bool gameOver() const;
     QString gameOverText() const;
+    QString opponentPlayerName() const;
 
 
 

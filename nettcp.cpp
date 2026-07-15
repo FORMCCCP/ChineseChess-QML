@@ -39,6 +39,7 @@ void NetTcp::hostNet(const QString roomName, QString hosterName){
         controller_->game()->startNetworkGame(initPacket[0] == 1);   // 初始化己方棋盘
 
         controller_->setConnectionText(QString());
+        controller_->roomDiscovery()->stopHosting();
     });
 
     if(!server_->listen(QHostAddress::Any, 0)){
@@ -47,7 +48,7 @@ void NetTcp::hostNet(const QString roomName, QString hosterName){
         resetNetwork();
         return;
     }
-
+    controller_->roomDiscovery()->startHosting(roomName, server_->serverPort(), hosterName);
 
     controller_->setConnectionText(QString("等待连接...\n房间名: %1\n端口: %2").arg(roomName).arg(server_->serverPort()));    // 设置游戏页面的文字
 }
