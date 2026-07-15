@@ -113,6 +113,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: mainWindow.width / 42
                     enabled: playerNameField.text.length > 0
+                    onClicked: appController.joinNetworkGame(ipField.text, Number(portField.text), playerNameField.text)
 
 
                     background: Rectangle{
@@ -150,7 +151,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: mainWindow.width / 42
                     enabled: roomNameField.text.length > 0 && playerNameField.text.length > 0
-
+                    onClicked: appController.hostNetworkGame(roomNameField.text, playerNameField.text)
 
                     background: Rectangle{
                         color: parent.hovered ? "#875d3a" : "#4e3723"
@@ -163,7 +164,7 @@ Item {
 
 
                 TextField{
-                    // 房间名输入
+                    // 玩家名输入
                     id: playerNameField
                     color: "#ffffff"
                     Layout.fillWidth: true

@@ -5,7 +5,6 @@
 #include <QTcpSocket>
 
 #include "enumTypes.h"
-#include "appcontroller.h"
 
 class AppController;
 class NetTcp : public QObject
@@ -14,8 +13,8 @@ class NetTcp : public QObject
 public:
     explicit NetTcp(QObject* parent = nullptr, AppController* controller = nullptr);
 
-    void hostNet(const QString roomName);   // 建立服务端房间
-    void joinNet(QString ip, int port);     // 以客户端加入
+    void hostNet(const QString roomName, QString hosterName);   // 建立服务端房间
+    void joinNet(QString ip, int port, QString serName);     // 以客户端加入
 
     void resetNetwork();// 重置TCP(server和socket)
     QByteArray packMessage(MessageType cmd, QByteArray data);   // 把信息打包
@@ -31,13 +30,13 @@ private:
 
     // 数据消息 [协议头魔数 2字节][长度 2字节]   [命令标志 1字节][数据 n字节]
     static constexpr quint16 PROTOCOL_HEADER = 0x0011;    // 协议头魔数
-    static constexpr int HRADER_SIZE = 4;       // 协议头大小(魔数 + 数据长度)
+    static constexpr int HRADER_SIZE = 4;                 // 协议头大小(魔数 + 数据长度)
 
     QTcpServer* server_ = nullptr;
     QTcpSocket* socket_ = nullptr;
     QByteArray recvBuffer_;     // 缓存区
 
-    AppController* controller;
+    AppController* controller_;
 };
 
 

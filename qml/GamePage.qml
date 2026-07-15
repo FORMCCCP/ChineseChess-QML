@@ -773,18 +773,51 @@ Item{
 
 
 
+    Rectangle{
+        // 主机等待连接端口提示
+        id: connectText
+        anchors.fill: parent
+        visible: appController.connectionText.length > 0
+        enabled: visible
+        color: "#f8edd4"
+
+        MouseArea{
+            anchors.fill: parent
+        }
+
+        Column{
+            anchors.centerIn: parent
+            spacing: 18
 
 
+            BusyIndicator{
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 80
+                height: width
+            }
 
-
-
-
-
-
-
-
-
-
+            Label{
+                text: appController.connectionText
+                color: "black"
+                font.pixelSize: 34
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Button{
+                text: "返回菜单"
+                width: 120
+                height: 40
+                anchors.horizontalCenter: parent.horizontalCenter
+                background: Rectangle{
+                    color: parent.hovered ? "#a8744a" : "#8c6239"
+                    radius: 10
+                    border.color: "black"
+                    border.width: 3
+                }
+                onClicked: appController.showMainMenu()
+            }
+        }
+    }
 
 
 

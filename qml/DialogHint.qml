@@ -34,6 +34,13 @@ Popup {
                 color: "#3d2513"
             }
 
+            Label{
+                visible: appController.undoTimerCount >= 0
+                text: appController.undoTimerCount
+                font.pixelSize: mainWindow.width / 48
+                color: "#3d2513"
+            }
+
         }
 
         Label{

@@ -93,13 +93,32 @@ bool ChessGame::localTurn() const{
     // 是否是本地的回合
     return side_ == turn_;
 }
+void ChessGame::setPlayerName(QString name){
+    // 设置我方名字
+    playerName_ = name;
+}
+void ChessGame::setOpponentPlayerName(QString name){
+    // 设置敌方名字
+    opponentPlayerName_ = name;
+}
+
+QString ChessGame::returnPlayerName(){
+    return playerName_;
+}
+QString ChessGame::returnOpponentPlayerName(){
+    return opponentPlayerName_;
+}
+
+
+
+
 
 
 
 void ChessGame::clickCell(int row, int col){
     // 点击处理
 
-    // if(side_ != turn_) return;
+    if(!localTurn()) return;
     if(mode_ == NoMode) return;
 
     const int pieceId = getPieceId(row, col);
@@ -134,6 +153,8 @@ void ChessGame::startReplayGame(QString endGameid, QString endGamename,QString m
     emit piecesChanged();
     emit modeChanged();
 }
+
+
 
 void ChessGame::replayMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal){
     if(killid != -1){
@@ -187,17 +208,63 @@ void ChessGame::startAiGame(){
     emit openMusic();
 }
 
+void ChessGame::startNetworkGame(bool sideIsRed){
+    // 开始网络对战
+    resetState();
+    mode_ = NetMode;
+    side_ = sideIsRed;
+    gameBegin_ = true;
+    endGameId_ = QString("new");
+    time_ = QDateTime::currentDateTime();
+    loadPieces(sideIsRed);
+
+
+    emit piecesChanged();
+    emit checkMessageChanged();
+    emit possibleMovesChanged();
+    emit lastMoveChanged();
+    emit modeChanged();
+    emit sideInit();
+    emit turnChanged();
+    emit gameOverChanged();
+    emit openMusic();
+}
+
+void ChessGame::PlayerRemoteMove(int fromRow, int fromCol, int toRow, int toCol){
+    if(gameOver_ || mode_ != NetMode) return;
+
+    const int moveId = getPieceId(fromRow, fromCol);
+    const int killId = getPieceId(toRow, toCol);
+    selectedId_ = moveId;
+    if(moveId == -1)return;
+    if(!isMoveLegal(killId, toRow, toCol))return;
+    move(toRow, toCol, killId);
+    selectedId_ = -1;
+}
+
 void ChessGame::undoLastStep(){
     // 悔棋
 
     if(!steps_.isEmpty()) undoStep();
     if(!steps_.isEmpty()) undoStep();
 }
+void ChessGame::opponentSurrender(){
+    // 对方认输处理
+    if(mode_ == NoMode || gameOver_) return;
+
+    gameOver_ = true;
+    gameOverText_ = !side_ ? QString("红方认输，黑方获胜") : QString("黑方认输，红方获胜");
+    sendHistroy();
+
+    emit aiThinkingChanged();
+    emit gameOverChanged();
+}
+
 void ChessGame::surrender(){
     // 认输
     gameOver_ = true;
     aiThinking_ = false;
-    gameOverText_ = turn_ ? QString("红方认输") : QString("黑方认输");
+    gameOverText_ = turn_ ? QString("红方认输，黑方获胜") : QString("黑方认输，红方获胜");
 
     sendHistroy();
 
@@ -232,8 +299,8 @@ void ChessGame::resetState(){
     endGameText_ = QString("新棋局");
     endGameId_ = QString();
     time_ = QDateTime();
-    playerName_.clear();
-    oppoentPlayerName_.clear();
+    // playerName_ 和 opponentPlayerName_ 不在此处清空，
+    // 因为 startNetworkGame() 在联机流程中最后调用，会清掉之前设置的己方名字
 }
 
 void ChessGame::loadPieces(bool rotateForRed){
@@ -603,6 +670,9 @@ void ChessGame::move(int row, int col, int killid){
     if(turn_ == true){
         turnCount_++;
     }
+    if(mode_ == NetMode && turn_ != side_){
+        emit sendMove(fromRow, fromCol, row, col);
+    }
 
     updateCheckState();
     if(!updataGameOverState() && mode_ == AiMode){
@@ -786,6 +856,10 @@ void ChessGame::sendHistroy(){
             qDebug()<<"记录";
             emit saveBattle(steps_, time_, 0, endGameId_, endGameText_, QString("玩家"), QString("AI"), side_, static_cast<int>(Disconnect));
         }
+        if(mode_ == NetMode){
+            qDebug()<<"记录";
+            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, opponentPlayerName_, side_, static_cast<int>(Disconnect));
+        }
         return;
     }
 
@@ -801,9 +875,9 @@ void ChessGame::sendHistroy(){
     if(mode_ == NetMode){
         qDebug()<<"记录";
         if(turn_ == side_){
-            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, oppoentPlayerName_, side_, static_cast<int>(Lost));
+            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, opponentPlayerName_, side_, static_cast<int>(Lost));
         }else{
-            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, oppoentPlayerName_, side_, static_cast<int>(Win));
+            emit saveBattle(steps_, time_, 1, endGameId_, endGameText_, playerName_, opponentPlayerName_, side_, static_cast<int>(Win));
         }
     }
 }

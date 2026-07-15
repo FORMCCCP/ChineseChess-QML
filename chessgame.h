@@ -40,8 +40,13 @@ public:
     bool gameOver() const;
     QString gameOverText() const;
 
-    bool localTurn() const;
 
+
+    bool localTurn() const;
+    void setPlayerName(QString name);
+    void setOpponentPlayerName(QString name);
+    QString returnPlayerName();
+    QString returnOpponentPlayerName();
 
     Q_INVOKABLE void clickCell(int row, int col);// 点击处理
 
@@ -51,7 +56,10 @@ public:
     void replaybackMove(int frow, int fcol, int trow, int tcol, int moveid, int killid, bool emitSignal = true);    // 复现后退一步
 
     void startAiGame();                         // 开始人机对战
+    void startNetworkGame(bool sideIsRed);  // 开始网络对战
+    void PlayerRemoteMove(int fromRow, int fromCol, int toRow, int toCol);
     void undoLastStep();                        // 悔棋
+    void opponentSurrender();
     void surrender();                           // 认输
 
     void loadEndGame(QJsonObject object);       // 加载残局
@@ -78,6 +86,7 @@ signals:
 
     void saveBattle(QVector<Step*> step, QDateTime time, int mode, QString endId, QString endName, QString redName, QString blackName, bool side, int result);
 
+    void sendMove(int fromRow, int fromCol, int row, int col);
 
 private:
     enum PieceType{
@@ -159,7 +168,7 @@ private:
     bool playorReplay_;          // 游戏或复现
 
     QString playerName_;        // 我方游戏名
-    QString oppoentPlayerName_; // 敌方游戏名
+    QString opponentPlayerName_; // 敌方游戏名
 };
 
 
